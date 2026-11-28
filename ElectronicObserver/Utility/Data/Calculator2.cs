@@ -490,10 +490,40 @@ namespace ElectronicObserver.Utility.Data
 		}
 
 		/// <summary>
+		/// 対空カットイン種別をリストに加えます
+		/// </summary>
+		/// <param name="list">リスト名。</param>
+		/// <param name="kind">対空カットイン種別。</param>
+		/// <param name="condition">条件。trueの場合にリストに追加されます。</param>
+		private static void AddIf(ICollection<int> list, int kind, bool condition)
+		{
+			if (condition)
+				list.Add(kind);
+		}
+
+		private static int GetAACutinPriority(int kind)
+		{
+			return Calculator.AACutinPriority.TryGetValue(kind, out int priority)
+				? priority
+				: 0;
+		}
+
+		/// <summary>
 		/// 対空カットイン種別を取得します。
 		/// </summary>
 		public static int[] GetAACutinKind(int shipID, int[] slot, int sId = -1)
 		{
+			if (slot == null)
+				return new[] { 0 };
+
+			var ship = KCDatabase.Instance.MasterShips[shipID];
+			var aacutinlist = new List<int>();
+
+			var slotmaster = slot
+				.Select(id => KCDatabase.Instance.MasterEquipments[id])
+				.Where(eq => eq != null)
+				.ToArray(); 
+			
 			int highangle = 0;
 			int highangle_over8 = 0;
 			int highangle_over9 = 0;
@@ -528,9 +558,6 @@ namespace ElectronicObserver.Utility.Data
 			int aagun_7inchRocket = 0;
 			int aagun_Rocket_Mod2 = 0;
 			int aashell = 0;
-
-			var aacutinlist = new List<int>();
-			var slotmaster = slot.Select(id => KCDatabase.Instance.MasterEquipments[id]).Where(eq => eq != null).ToArray();
 
 			foreach (var eq in slotmaster)
 			{
@@ -648,191 +675,133 @@ namespace ElectronicObserver.Utility.Data
 			}
 
 			// 固有カットイン
-			switch (KCDatabase.Instance.MasterShips[shipID]?.ShipClass) //艦型別
+			switch (ship?.ShipClass)
 			{
 				case 54:    // 秋月型
-					if (highangle >= 2 && radar >= 1)
-						aacutinlist.Add(1);
-					if (highangle >= 1 && radar >= 1)
-						aacutinlist.Add(2);
-					if (highangle >= 2)
-						aacutinlist.Add(3);
-					if (KCDatabase.Instance.MasterShips[shipID]?.RemodelTier != 0 && highangle_10kai_Directorkai >= 2 && radar_over4 >= 1)
-						aacutinlist.Add(48);
-					if ((highangle_10kai + highangle_10kai_Directorkai) >= 2 && radar_over4 >= 1 && director_94 >= 1)
-						aacutinlist.Add(50);
-					if (highangle_10kai >= 2 && director_94 >= 1)
-						aacutinlist.Add(52);
+					AddIf(aacutinlist, 1, highangle >= 2 && radar >= 1);
+					AddIf(aacutinlist, 2, highangle >= 1 && radar >= 1);
+					AddIf(aacutinlist, 3, highangle >= 2);
+					AddIf(aacutinlist, 48, ship.RemodelTier != 0 &&	highangle_10kai_Directorkai >= 2 &&	radar_over4 >= 1);
+					AddIf(aacutinlist, 50, highangle_10kai + highangle_10kai_Directorkai >= 2 && radar_over4 >= 1 && director_94 >= 1);
+					AddIf(aacutinlist, 52, highangle_10kai >= 2 && director_94 >= 1);
 					break;
 
 				case 91:    // Fletcher級
-					if (highangle_Mk30_GFCS >= 2)
-						aacutinlist.Add(34);
-					if (highangle_Mk30_GFCS >= 1 && highangle_Mk30 >= 1)
-						aacutinlist.Add(35);
-					if (highangle_Mk30 >= 2 && radar_GFCS >= 1)
-						aacutinlist.Add(36);
-					if (highangle_Mk30 >= 2)
-						aacutinlist.Add(37);
+					AddIf(aacutinlist, 34, highangle_Mk30_GFCS >= 2);
+					AddIf(aacutinlist, 35, highangle_Mk30_GFCS >= 1 && highangle_Mk30 >= 1);
+					AddIf(aacutinlist, 36, highangle_Mk30 >= 2 && radar_GFCS >= 1);
+					AddIf(aacutinlist, 37, highangle_Mk30 >= 2);
 					break;
-				
+
 				case 99:   // Atlanta級
-					if (highangle_atlanta_GFCS >= 2)
-						aacutinlist.Add(38);
-					if (highangle_atlanta_GFCS >= 1 && highangle_atlanta >= 1)
-						aacutinlist.Add(39);
-					if (highangle_atlanta_GFCS + highangle_atlanta >= 2)
-					{
-						if (radar_GFCS >= 1)
-							aacutinlist.Add(40);
-						aacutinlist.Add(41);
-					}
+					AddIf(aacutinlist, 38, highangle_atlanta_GFCS >= 2);
+					AddIf(aacutinlist, 39, highangle_atlanta_GFCS >= 1 && highangle_atlanta >= 1);
+					AddIf(aacutinlist, 40, highangle_atlanta_GFCS + highangle_atlanta >= 2 && radar_GFCS >= 1);
+					AddIf(aacutinlist, 41, highangle_atlanta_GFCS + highangle_atlanta >= 2); 
 					break;
 			}
 
 			switch (shipID) //艦娘個別
 			{
 				case 428:   // 摩耶改二
-					if (highangle >= 1 && aagun_over8 >= 1)
-					{
-						if (radar_aaradar >= 1)
-							aacutinlist.Add(10);
-
-						aacutinlist.Add(11);
-					}
+					AddIf(aacutinlist, 10, highangle >= 1 && aagun_over8 >= 1 && radar_aaradar >= 1);
+					AddIf(aacutinlist, 11, highangle >= 1 && aagun_over8 >= 1);
 					break;
 
 				case 141:   // 五十鈴改二
-					if (highangle >= 1 && aagun_total >= 1 && radar_aaradar >= 1)
-						aacutinlist.Add(14);
-					if (highangle >= 1 && aagun_total >= 1)
-						aacutinlist.Add(15);
+					AddIf(aacutinlist, 14, highangle >= 1 && aagun_total >= 1 && radar_aaradar >= 1);
+					AddIf(aacutinlist, 15, highangle >= 1 && aagun_total >= 1);
 					break;
 
 				case 470:   // 霞改二乙
-					if (highangle >= 1 && aagun_total >= 1 && radar_aaradar >= 1)
-						aacutinlist.Add(16);
-					if (highangle >= 1 && aagun_total >= 1)
-						aacutinlist.Add(17);
+					AddIf(aacutinlist, 16, highangle >= 1 && aagun_total >= 1 && radar_aaradar >= 1);
+					AddIf(aacutinlist, 17, highangle >= 1 && aagun_total >= 1);
 					break;
 
 				case 622:   // 夕張改二
-					if (highangle >= 1 && aagun_total >= 1 && radar_aaradar >= 1)
-						aacutinlist.Add(16);
+					AddIf(aacutinlist, 16, highangle >= 1 && aagun_total >= 1 && radar_aaradar >= 1);
 					break;
 
 				case 418:   // 皐月改二
-					if (aagun_over8 >= 1)
-						aacutinlist.Add(18);
+					AddIf(aacutinlist, 18, aagun_over8 >= 1);
 					break;
 
 				case 487:   // 鬼怒改二
-					if (aagun_over8 >= 1 && (highangle - highangle_over8 >= 1))
-						aacutinlist.Add(19);
-					if (aagun_over8 >= 1)
-						aacutinlist.Add(20);
+					AddIf(aacutinlist, 19, aagun_over8 >= 1 && highangle - highangle_over8 >= 1);
+					AddIf(aacutinlist, 20, aagun_over8 >= 1);
 					break;
 
 				case 488:   // 由良改二
-					if (highangle >= 1 && radar_aaradar >= 1)
-						aacutinlist.Add(21);
+					AddIf(aacutinlist, 21, highangle >= 1 && radar_aaradar >= 1);
 					break;
 
 				case 548:   // 文月改二
-					if (aagun_over8 >= 1)
-						aacutinlist.Add(22);
+					AddIf(aacutinlist, 22, aagun_over8 >= 1);
 					break;
 
 				case 539:   // UIT-25
 				case 530:   // 伊504
-					if (aagun_over3 >= 1)
-						aacutinlist.Add(23);
+					AddIf(aacutinlist, 23, aagun_over3 >= 1);
 					break;
-					
+
 				case 477:   // 天龍改二
-					if (highangle >= 1 && aagun_over3 >= 1)
-						aacutinlist.Add(24);
-					if (highangle >= 3)
-						aacutinlist.Add(30);
-					if (highangle >= 2)
-						aacutinlist.Add(31);
+					AddIf(aacutinlist, 24, highangle >= 1 && aagun_over3 >= 1);
+					AddIf(aacutinlist, 30, highangle >= 3);
+					AddIf(aacutinlist, 31, highangle >= 2);
 					break;
 
 				case 478:   // 龍田改二
-					if (highangle >= 1 && aagun_over3 >= 1)
-						aacutinlist.Add(24);
+					AddIf(aacutinlist, 24, highangle >= 1 && aagun_over3 >= 1);
 					break;
 
 				case 82:    // 伊勢改
 				case 88:    // 日向改
 				case 553:   // 伊勢改二
 				case 554:   // 日向改二
-					if (aagun_Rocket_Mod2 >= 1 && radar_aaradar >= 1 && aashell >= 1)
-						aacutinlist.Add(25);
-					if (aagun_Rocket_Mod2 >= 1 && radar_aaradar >= 1)
-						aacutinlist.Add(28);
+					AddIf(aacutinlist, 25, aagun_Rocket_Mod2 >= 1 && radar_aaradar >= 1 && aashell >= 1);
+					AddIf(aacutinlist, 28, aagun_Rocket_Mod2 >= 1 && radar_aaradar >= 1);
 					break;
-					
-				case 321:   //大淀改
-					if (radar_aaradar >= 1 && highangle_musashi >= 1 && aagun_Rocket_Mod2 >= 1)
-						aacutinlist.Add(27);
+
+				case 321:   // 大淀改
+					AddIf(aacutinlist, 27, radar_aaradar >= 1 && highangle_musashi >= 1 && aagun_Rocket_Mod2 >= 1);
 					break;
 
 				case 557:   // 磯風乙改
 				case 558:   // 浜風乙改
-					if (highangle >= 1 && radar_aaradar >= 1)
-						aacutinlist.Add(29);
+					AddIf(aacutinlist, 29, highangle >= 1 && radar_aaradar >= 1);
 					break;
 
 				case 148:   // 武蔵改
-					if (aagun_Rocket_Mod2 >= 1 && radar_aaradar >= 1)
-						aacutinlist.Add(28);
+					AddIf(aacutinlist, 28, aagun_Rocket_Mod2 >= 1 && radar_aaradar >= 1);
 					break;
 
 				case 546:   // 武蔵改二
-					if (highangle_musashi >= 1 && radar_aaradar >= 1)
-						aacutinlist.Add(26);
-					if (aagun_Rocket_Mod2 >= 1 && radar_aaradar >= 1)
-						aacutinlist.Add(28);
-					if (radar_with_range_finder >= 1 && highangle_yamato >= 2 && aagun_over6 >= 1)
-						aacutinlist.Add(42); //42:15m二重測距儀+21号電探改二系、10cm連装高角砲群集中配備*2、対空機銃
-					if (radar_with_range_finder >= 1 && highangle_yamato >= 2)
-						aacutinlist.Add(43); //43:15m二重測距儀+21号電探改二系、10cm連装高角砲群集中配備*2
-					if (radar_with_range_finder >= 1 && highangle_yamato >= 1 && aagun_over6 >= 1)
-						aacutinlist.Add(44); //44:15m二重測距儀+21号電探改二系、10cm連装高角砲群集中配備、対空機銃
-					if (radar_with_range_finder >= 1 && highangle_yamato >= 1)
-						aacutinlist.Add(45); //45:15m二重測距儀+21号電探改二系、10cm連装高角砲群集中配備
+					AddIf(aacutinlist, 26, highangle_musashi >= 1 && radar_aaradar >= 1);
+					AddIf(aacutinlist, 28, aagun_Rocket_Mod2 >= 1 && radar_aaradar >= 1);
+					AddIf(aacutinlist, 42, radar_with_range_finder >= 1 && highangle_yamato >= 2 && aagun_over6 >= 1);
+					AddIf(aacutinlist, 43, radar_with_range_finder >= 1 && highangle_yamato >= 2);
+					AddIf(aacutinlist, 44, radar_with_range_finder >= 1 && highangle_yamato >= 1 && aagun_over6 >= 1);
+					AddIf(aacutinlist, 45, radar_with_range_finder >= 1 && highangle_yamato >= 1);
 					break;
 
 				case 911:   // 大和改二
 				case 916:   // 大和改二重
-					if (highangle_musashi >= 1 && radar_aaradar >= 1)
-						aacutinlist.Add(26);
-					if (radar_with_range_finder >= 1 && highangle_yamato >= 2 && aagun_over6 >= 1)
-						aacutinlist.Add(42); //42:15m二重測距儀+21号電探改二系、10cm連装高角砲群集中配備*2、対空機銃
-					if (radar_with_range_finder >= 1 && highangle_yamato >= 2)
-						aacutinlist.Add(43); //43:15m二重測距儀+21号電探改二系、10cm連装高角砲群集中配備*2
-					if (radar_with_range_finder >= 1 && highangle_yamato >= 1 && aagun_over6 >= 1)
-						aacutinlist.Add(44); //44:15m二重測距儀+21号電探改二系、10cm連装高角砲群集中配備、対空機銃
-					if (radar_with_range_finder >= 1 && highangle_yamato >= 1)
-						aacutinlist.Add(45); //45:15m二重測距儀+21号電探改二系、10cm連装高角砲群集中配備
+					AddIf(aacutinlist, 26, highangle_musashi >= 1 && radar_aaradar >= 1);
+					AddIf(aacutinlist, 42, radar_with_range_finder >= 1 && highangle_yamato >= 2 && aagun_over6 >= 1);
+					AddIf(aacutinlist, 43, radar_with_range_finder >= 1 && highangle_yamato >= 2);
+					AddIf(aacutinlist, 44, radar_with_range_finder >= 1 && highangle_yamato >= 1 && aagun_over6 >= 1);
+					AddIf(aacutinlist, 45, radar_with_range_finder >= 1 && highangle_yamato >= 1);
 					break;
 
 				case 593:   // 榛名改二乙
-					if (aagun_7inchRocket >= 2)
-						aacutinlist.Add(32);
-					if (aagun_Pompom >= 1 && (maingunl_FCR >= 1 || aagun_7inchRocket >= 1))
-						aacutinlist.Add(32);
-					if (maingunl_356 >= 1 && aagun_over8 >= 1 && radar_aaradar >= 1)
-						aacutinlist.Add(46);
+					AddIf(aacutinlist, 32, aagun_7inchRocket >= 2 || aagun_Pompom >= 1 && (maingunl_FCR >= 1 || aagun_7inchRocket >= 1));
+					AddIf(aacutinlist, 46, maingunl_356 >= 1 && aagun_over8 >= 1 && radar_aaradar >= 1);
 					break;
 
 				case 579:   // Gotland改
 				case 630:   // Gotland andra
-					if (highangle >= 3)
-						aacutinlist.Add(30);
-					if (highangle >= 1 && aagun_over4 >= 1)
-						aacutinlist.Add(33);
+					AddIf(aacutinlist, 30, highangle >= 3);
+					AddIf(aacutinlist, 33, highangle >= 1 && aagun_over4 >= 1);
 					break;
 
 				case 961:   // 時雨改三
@@ -840,25 +809,17 @@ namespace ElectronicObserver.Utility.Data
 				case 145:   // 時雨改二
 				case 497:   // 白露改二
 				case 498:   // 村雨改二
-					if (sId != -1)
-					{
-						if ((KCDatabase.Instance.Ships[sId].AABase > 70) && (maingun_c3h >= 2 || (maingun_c3h >= 1 && (aagun_25mmz + radar_over4 >= 1))))
-							aacutinlist.Add(47);
-					}
-					else
-					{
-						if (maingun_c3h >= 2 || (maingun_c3h >= 1 && (aagun_25mmz + radar_over4 >= 1)))
-							aacutinlist.Add(47); 
-					}
+					AddIf(
+						aacutinlist,
+						47,
+						(sId == -1 || KCDatabase.Instance.Ships[sId].AABase > 70) &&
+						(maingun_c3h >= 2 || (maingun_c3h >= 1 && aagun_25mmz + radar_over4 >= 1)));
 					break;
 
 				case 979:   // 稲木改二
-					if (highangle >= 1 && aagun_total >= 1)
-						aacutinlist.Add(17);
-					if (aagun_over8 >= 1)
-						aacutinlist.Add(18);
-					if (highangle >= 2)
-						aacutinlist.Add(31);
+					AddIf(aacutinlist, 17, highangle >= 1 && aagun_total >= 1);
+					AddIf(aacutinlist, 18, aagun_over8 >= 1);
+					AddIf(aacutinlist, 31, highangle >= 2);
 					break;
 
 				case 426:   // 吹雪改二
@@ -868,128 +829,83 @@ namespace ElectronicObserver.Utility.Data
 				case 986:   // 白雪改二
 				case 987:   // 初雪改二
 				case 1033:  // 玉波改二
-					if (highangle_over8 >= 2 && radar_over4 >= 1)
-						aacutinlist.Add(49);
-					if ((highangle_10kai + highangle_10kai_Directorkai) >= 2 && radar_over4 >= 1 && director_94 >= 1)
-						aacutinlist.Add(50);
-					if ((highangle_10kai + highangle_10kai_Directorkai) >= 1 && radar_over4 >= 1 && aagun_over5 >= 1)
-						aacutinlist.Add(51);
-					if (highangle_10kai >= 2 && director_94 >= 1)
-						aacutinlist.Add(52);
+				case 1034:  // 涼波改二
+				case 745:   // 涼波改二補
+					AddIf(aacutinlist, 49, highangle_over8 >= 2 && radar_over4 >= 1);
+					AddIf(aacutinlist, 50, highangle_10kai + highangle_10kai_Directorkai >= 2 && radar_over4 >= 1 && director_94 >= 1);
+					AddIf(aacutinlist, 51, highangle_10kai + highangle_10kai_Directorkai >= 1 && radar_over4 >= 1 && aagun_over5 >= 1);
+					AddIf(aacutinlist, 52, highangle_10kai >= 2 && director_94 >= 1);
 					break;
 
-				case 1035:   // 吹雪改三
-					if (highangle >= 1 && aagun_total >= 1)
-						aacutinlist.Add(15);
-					if (highangle >= 1 && aagun_total >= 1 && radar_aaradar >= 1)
-						aacutinlist.Add(16);
-					if (highangle >= 1 && radar_aaradar >= 1)
-						aacutinlist.Add(21);
-					if (highangle >= 1 && aagun_over3 >= 1)
-						aacutinlist.Add(24);
-					if (highangle_over8 >= 2 && radar_over4 >= 1)
-						aacutinlist.Add(49);
-					if ((highangle_10kai + highangle_10kai_Directorkai) >= 2 && radar_over4 >= 1 && director_94 >= 1)
-						aacutinlist.Add(50);
-					if ((highangle_10kai + highangle_10kai_Directorkai) >= 1 && radar_over4 >= 1 && aagun_over5 >= 1)
-						aacutinlist.Add(51);
-					if (highangle_10kai >= 2 && director_94 >= 1)
-						aacutinlist.Add(52);
+				case 1035:  // 吹雪改三
+					AddIf(aacutinlist, 15, highangle >= 1 && aagun_total >= 1);
+					AddIf(aacutinlist, 16, highangle >= 1 && aagun_total >= 1 && radar_aaradar >= 1);
+					AddIf(aacutinlist, 21, highangle >= 1 && radar_aaradar >= 1);
+					AddIf(aacutinlist, 24, highangle >= 1 && aagun_over3 >= 1);
+					AddIf(aacutinlist, 49, highangle_over8 >= 2 && radar_over4 >= 1);
+					AddIf(aacutinlist, 50, highangle_10kai + highangle_10kai_Directorkai >= 2 && radar_over4 >= 1 && director_94 >= 1);
+					AddIf(aacutinlist, 51, highangle_10kai + highangle_10kai_Directorkai >= 1 && radar_over4 >= 1 && aagun_over5 >= 1);
+					AddIf(aacutinlist, 52, highangle_10kai >= 2 && director_94 >= 1);
 					break;
 
-				case 1040:   // 吹雪改三護(六式)
-					if (highangle >= 1 && radar >= 1)
-						aacutinlist.Add(2);
-					if (highangle >= 1 && radar_aaradar >= 1)
-						aacutinlist.Add(21);
-					if (highangle_Mk30_GFCS >= 2)
-						aacutinlist.Add(34);
-					if (highangle_Mk30_GFCS >= 1 && highangle_Mk30 >= 1)
-						aacutinlist.Add(35);
-					if (highangle_Mk30 >= 2 && radar_GFCS >= 1)
-						aacutinlist.Add(36);
-					if (highangle_over8 >= 2 && radar_over4 >= 1)
-						aacutinlist.Add(49);
-					if ((highangle_10kai + highangle_10kai_Directorkai) >= 2 && radar_over4 >= 1 && director_94 >= 1)
-						aacutinlist.Add(50);
-					if ((highangle_10kai + highangle_10kai_Directorkai) >= 1 && radar_over4 >= 1 && aagun_over5 >= 1)
-						aacutinlist.Add(51);
-					if (highangle_10kai >= 2 && director_94 >= 1)
-						aacutinlist.Add(52);
+				case 1040:  // 吹雪改三護(六式)
+					AddIf(aacutinlist, 2, highangle >= 1 && radar >= 1);
+					AddIf(aacutinlist, 21, highangle >= 1 && radar_aaradar >= 1);
+					AddIf(aacutinlist, 34, highangle_Mk30_GFCS >= 2);
+					AddIf(aacutinlist, 35, highangle_Mk30_GFCS >= 1 && highangle_Mk30 >= 1);
+					AddIf(aacutinlist, 36, highangle_Mk30 >= 2 && radar_GFCS >= 1);
+					AddIf(aacutinlist, 49, highangle_over8 >= 2 && radar_over4 >= 1);
+					AddIf(aacutinlist, 50, highangle_10kai + highangle_10kai_Directorkai >= 2 && radar_over4 >= 1 && director_94 >= 1);
+					AddIf(aacutinlist, 51, highangle_10kai + highangle_10kai_Directorkai >= 1 && radar_over4 >= 1 && aagun_over5 >= 1);
+					AddIf(aacutinlist, 52, highangle_10kai >= 2 && director_94 >= 1);
 					break;
 
 				case 1031:  // 飛龍改三
-					if (highangle_over9 >= 1 && radar_over4 >= 1)
-						aacutinlist.Add(53);
-					if (highangle >= 1 && aagun_over8 >= 1)
-					{
-						if (radar_aaradar >= 1)
-							aacutinlist.Add(10);
+					AddIf(aacutinlist, 53, highangle_over9 >= 1 && radar_over4 >= 1);
+					AddIf(aacutinlist, 10, highangle >= 1 && aagun_over8 >= 1 && radar_aaradar >= 1);
+					AddIf(aacutinlist, 11, highangle >= 1 && aagun_over8 >= 1);
+					AddIf(aacutinlist, 27, radar_aaradar >= 1 && highangle_musashi >= 1 && aagun_Rocket_Mod2 >= 1);
+					break;
 
-						aacutinlist.Add(11);
-					}
-					if (radar_aaradar >= 1 && highangle_musashi >= 1 && aagun_Rocket_Mod2 >= 1)
-						aacutinlist.Add(27);
+				case 1071:  // 北上改三
+					AddIf(aacutinlist, 53, highangle_over9 >= 1 && radar_over4 >= 1);
+					AddIf(aacutinlist, 49, highangle_over8 >= 2 && radar_over4 >= 1);
+					AddIf(aacutinlist, 21, highangle >= 1 && radar_aaradar >= 1);
+					AddIf(aacutinlist, 10, highangle >= 1 && aagun_over8 >= 1 && radar_aaradar >= 1);
+					AddIf(aacutinlist, 14, highangle >= 1 && aagun_total >= 1 && radar_aaradar >= 1);
 					break;
 			}
 
-			if ((KCDatabase.Instance.MasterShips[shipID]?.ShipClass == 6 && KCDatabase.Instance.MasterShips[shipID]?.RemodelTier >=2 && shipID != 593) ||
-				KCDatabase.Instance.MasterShips[shipID]?.ShipNationality == 2) //金剛型改二と英国艦
+			if ((ship?.ShipClass == 6 && ship.RemodelTier >= 2 && shipID != 593) || ship?.ShipNationality == 2) // 金剛型改二と英国艦
 			{
-				if (aagun_7inchRocket >= 2)
-					aacutinlist.Add(32);
-				if (aagun_Pompom >= 1 && (maingunl_FCR >= 1 || aagun_7inchRocket >= 1))
-					aacutinlist.Add(32);
+				AddIf(aacutinlist, 32, aagun_7inchRocket >= 2 || (aagun_Pompom >= 1 && (maingunl_FCR >= 1 || aagun_7inchRocket >= 1)));
 			}
 
-			//以下汎用カットイン
-			if (maingunl >= 1 && aashell >= 1 && director >= 1 && radar_aaradar >= 1) //戦艦系汎用
-				aacutinlist.Add(4);
-			if (highangle_over8 >= 2 && radar_aaradar >= 1 && KCDatabase.Instance.MasterShips[shipID]?.ShipClass != 54)
-				aacutinlist.Add(5);
-			if (maingunl >= 1 && aashell >= 1 && director >= 1) //戦艦系汎用
-				aacutinlist.Add(6);
-			if (highangle >= 1 && director >= 1 && radar_aaradar >= 1 && KCDatabase.Instance.MasterShips[shipID]?.ShipClass != 54)
-				aacutinlist.Add(7);
-			if (highangle_over8 >= 1 && radar_aaradar >= 1 && KCDatabase.Instance.MasterShips[shipID]?.ShipClass != 54)
-				aacutinlist.Add(8);
-			if (highangle >= 1 && director >= 1)
-				aacutinlist.Add(9);
-			if (aagun_over8 >= 1 && aagun_over3 >= 2 && radar_aaradar >= 1)
-				aacutinlist.Add(12);
-			if (highangle_over8 >= 1 && aagun_over8 >= 1 && radar_aaradar >= 1)
+			// 汎用カットイン
+			AddIf(aacutinlist, 4, maingunl >= 1 && aashell >= 1 && director >= 1 && radar_aaradar >= 1);
+
+			AddIf(aacutinlist, 5, highangle_over8 >= 2 && radar_aaradar >= 1 && ship.ShipClass != 54);
+
+			AddIf(aacutinlist, 6, maingunl >= 1 && aashell >= 1 && director >= 1);
+
+			AddIf(aacutinlist, 7, highangle >= 1 && director >= 1 && radar_aaradar >= 1 && ship.ShipClass != 54);
+
+			AddIf(aacutinlist, 8, highangle_over8 >= 1 && radar_aaradar >= 1 && ship.ShipClass != 54);
+
+			AddIf(aacutinlist, 9, highangle >= 1 && director >= 1);
+
+			AddIf(aacutinlist, 12, aagun_over8 >= 1 && aagun_over3 >= 2 && radar_aaradar >= 1);
+
+			if (shipID != 428 && shipID != 1031)
 			{
-				if(shipID != 428 && shipID != 1031)
-					aacutinlist.Add(13);
+				AddIf(aacutinlist, 13, highangle_over8 >= 1 && aagun_over8 >= 1 && radar_aaradar >= 1);
 			}
 
-
-			//並び替え処理
-			if (aacutinlist.Count >= 2)
-			{
-				int[,] listtemp = new int[aacutinlist.Count, 2];
-				int index = 0;
-				foreach (var item in aacutinlist)
-				{
-					listtemp[index, 0] = item;
-					listtemp[index, 1] = (Calculator.AACutinPriority.ContainsKey(item) ? Calculator.AACutinPriority[item] : 0);
-					index++;
-				}
-				int numRows = listtemp.GetLength(0);
-				int numCols = listtemp.GetLength(1);
-				var sortedRows = Enumerable.Range(0, numRows)
-					.OrderBy(row => listtemp[row, 1])
-					.Select(row => Enumerable.Range(0, numCols)
-					.Select(col => listtemp[row, col])
-					.ToArray())
-					.ToArray();
-				aacutinlist.Clear();
-				foreach (var n in sortedRows)
-				{
-					aacutinlist.Add(n.ElementAt(0));
-				}
-			}
-			return aacutinlist.ToArray();
+			//並び替え処理・出力
+			return aacutinlist
+				.OrderBy(kind => GetAACutinPriority(kind))
+				.ToArray();
+		
 		}
 
 

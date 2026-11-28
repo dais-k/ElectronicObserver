@@ -198,40 +198,16 @@ namespace ElectronicObserver.Window.Dialog
 			}
 			else
 			{
-				var aacutintypelist = GetShips().Where(s => s !=null).Select(s => Calculator2.GetAACutinKind(s.ShipID, s.AllSlotMaster.ToArray(), s.ID)).SelectMany(x => x).Distinct().ToArray();
-				var aacutinlist = new List<int>();
+				var aacutinlist = GetShips()
+					.Where(ship => ship != null)
+					.SelectMany(ship => Calculator2.GetAACutinKind(ship.ShipID, ship.AllSlotMaster.ToArray(), ship.ID))
+					.Distinct()
+					.OrderBy(kind => Calculator.AACutinPriority.TryGetValue(kind, out int priority) ? priority : 0)
+					.Prepend(0)
+					.Select(kind => new AACutinComboBoxData(kind))
+					.ToArray();
 
-				foreach (var aac in aacutintypelist)
-				{
-					aacutinlist.Add(aac);
-				}
-
-				if (aacutinlist.Count >= 2)
-				{
-					int[,] listtemp = new int[aacutinlist.Count, 2];
-					int index = 0;
-					foreach (var item in aacutinlist)
-					{
-						listtemp[index, 0] = item;
-						listtemp[index, 1] = (Calculator.AACutinPriority.ContainsKey(item) ? Calculator.AACutinPriority[item] : 0);
-						index++;
-					}
-					int numRows = listtemp.GetLength(0);
-					int numCols = listtemp.GetLength(1);
-					var sortedRows = Enumerable.Range(0, numRows)
-						.OrderBy(row => listtemp[row, 1])
-						.Select(row => Enumerable.Range(0, numCols)
-						.Select(col => listtemp[row, col])
-						.ToArray())
-						.ToArray();
-					aacutinlist.Clear();
-					foreach (var n in sortedRows)
-					{
-						aacutinlist.Add(n.ElementAt(0));
-					}
-				}
-				aacutinlist.Insert(0,0);
-				list = aacutinlist.Select(kind => new AACutinComboBoxData(kind)).ToArray();
+				list = aacutinlist;
 
 			}
 
