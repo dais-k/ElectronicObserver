@@ -586,6 +586,69 @@ namespace ElectronicObserver.Data
 			}
 		}
 
+		/// <summary> 秋刀魚漁支援装備かどうか </summary>
+		public bool IsSanmaEquip
+		{
+			get
+			{
+				switch (CategoryType2)
+				{
+					case EquipmentTypes.Searchlight:
+					case EquipmentTypes.SearchlightLarge:
+					case EquipmentTypes.SurfaceShipPersonnel:
+					case EquipmentTypes.Autogyro:
+					case EquipmentTypes.ASPatrol:
+					case EquipmentTypes.FlyingBoat:
+					case EquipmentTypes.SeaplaneRecon:
+					case EquipmentTypes.SeaplaneBomber:
+					case EquipmentTypes.Ration:
+						return true;
+					case EquipmentTypes.CarrierBasedTorpedo:
+						switch(EquipmentID)
+						{
+							case 242:       // Swordfish
+							case 243:       // Swordfish Mk.II(熟練)
+							case 244:       // Swordfish Mk.III(熟練)
+								return true;
+							default:
+								return false;
+						}
+					case EquipmentTypes.AviationPersonnel:
+						switch (EquipmentID)
+						{
+							case 258:       // 夜間作戦航空要員
+							case 259:       // 夜間作戦航空要員+熟練甲板員
+								return true;
+							default:
+								return false;
+						}
+					case EquipmentTypes.Sonar:
+						switch (EquipmentID)
+						{
+							case 47:        // 三式水中探信儀
+							case 438:       // 三式水中探信儀改
+							case 260:       // Type124 ASDIC
+							case 261:       // Type144/147 ASDIC
+							case 262:       // HF/DF + Type144/147 ASDIC
+								return true;
+							default:
+								return false;
+						}
+					case EquipmentTypes.DepthCharge:
+						switch (EquipmentID)
+						{
+							case 346:       // 二式12cm迫撃砲改
+							case 347:       // 二式12cm迫撃砲改 集中配備
+								return false;
+							default:
+								return true;
+						}
+					default:
+						return false;
+				}
+			}
+		}
+
 		public int ID => EquipmentID;
 
 		public override string ToString() => $"[{EquipmentID}] {Name}";

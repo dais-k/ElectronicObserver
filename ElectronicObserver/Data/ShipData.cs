@@ -1979,63 +1979,11 @@ namespace ElectronicObserver.Data
 			{
 				if (slot == null)
 					continue;
-				switch (slot.MasterEquipment.CategoryType)
-				{
-					case EquipmentTypes.SeaplaneBomber:
-					case EquipmentTypes.Autogyro:
-					case EquipmentTypes.ASPatrol:
-					case EquipmentTypes.SeaplaneRecon:
-					case EquipmentTypes.FlyingBoat:
-					case EquipmentTypes.Searchlight:
-					case EquipmentTypes.SearchlightLarge:
-					case EquipmentTypes.SurfaceShipPersonnel:
-					case EquipmentTypes.Ration:
-						SanmaEquip++;
-						break;
-					case EquipmentTypes.Sonar:
-						switch (slot.EquipmentID)
-						{
-							case 47:        // 三式水中探信儀
-							case 438:       // 三式水中探信儀改
-							case 260:       // Type124 ASDIC
-							case 261:       // Type144/147 ASDIC
-							case 262:       // HF/DF + Type144/147 ASDIC
-								SanmaEquip++;
-								break;
-							default:
-								break;
-						}
-						break;
-					case EquipmentTypes.AviationPersonnel:
-						switch (slot.EquipmentID)
-						{
-							case 258:       // 夜間作戦航空要員
-							case 259:       // 夜間作戦航空要員+熟練甲板員
-								SanmaEquip++;
-								break;
-							default:
-								break;
-						}
-						break;
-					case EquipmentTypes.CarrierBasedTorpedo:
-						switch (slot.EquipmentID)
-						{
-							case 242:       // Swordfish
-							case 243:       // Swordfish Mk.II(熟練)
-							case 244:       // Swordfish Mk.III(熟練)
-								SanmaEquip++;
-								break;
-							default:
-								break;
-						}
-						break;
-					case EquipmentTypes.DepthCharge:
-						SanmaEquip++;
-						break;
-					default:
-						break;
-				}
+
+				if (slot.MasterEquipment.IsSanmaEquip)
+					SanmaEquip++;
 			}
+
 			return SanmaEquip;
 		}
 
@@ -2049,14 +1997,8 @@ namespace ElectronicObserver.Data
 			{
 				if (slot == null)
 					continue;
-				switch (slot.MasterEquipment.CategoryType)
-				{
-					case EquipmentTypes.DepthCharge:
-						BombEquip++;
-						break;
-					default:
-						break;
-				}
+				if (slot.MasterEquipment.IsDepthChargeProjector)
+					BombEquip++;
 			}
 			return BombEquip;
 		}

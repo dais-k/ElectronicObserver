@@ -79,6 +79,7 @@ namespace ElectronicObserver.Data.EquipmentGroup
 			{ ".MasterEquipment.IsOwned", "所持している" },
 			{ ".MasterEquipment.ImprovableToday", "本日改修可能" },
 			{ ".MasterEquipment.ImprovableDays", "改修可能曜日" },
+			{ ".MasterEquipment.IsSanmaEquip", "秋刀魚漁支援装備" },
 		};
 
 		private static Dictionary<string, Type> ExpressionTypeTable = new Dictionary<string, Type>();
