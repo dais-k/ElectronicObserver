@@ -430,6 +430,9 @@ namespace ElectronicObserver.Data.Quest
 						case 368:   //|368|７|「十六駆」演習！|演習S勝利以上3|条件：天津風、雪風、時津風、初風のうち2隻以上|イヤーリーだが1日で進捗リセット|
 							Progresses.Add(new ProgressPractice(q, 3, "S", true));
 							break;
+						case 369:   //|369|週|【鎮守府秋刀魚祭り】秋刀魚塩焼き演習！|A勝利以上×4回|条件：祥鳳, Béarn, 敷波, 朧, 曙, 漣, 潮, 時雨改二 / 改三, 夕立改二, 磯風, 秋月, 初月, Mogador, Vautour, 平安丸, 大泊から4隻以上 | イヤーリーだが1日で進捗リセット|
+							Progresses.Add(new ProgressPractice(q, 3, "S", true));
+							break;
 						case 371:   //|371|４|春です！「春雨」、演習しますっ！|演習A勝利以上×4回|条件：春雨(旗艦)・村雨/夕立/五月雨/白露/時雨から3隻|イヤーリーだが1日で進捗リセット|
 							Progresses.Add(new ProgressPractice(q, 4, "A", true));
 							break;
@@ -457,7 +460,7 @@ namespace ElectronicObserver.Data.Quest
 						case 380:   //|380|週|【期間限定任務】揚陸船団護衛演習|演習A勝利以上×3回|条件：揚陸1海防2自由3 or 海防3自由3|1日で進捗リセット|期間限定ウィークリー任務
 							Progresses.Add(new ProgressPractice(q, 3, "A", true));
 							break;
-						case 381:   //|381|週|【期間限定任務】秋月型演習任務|演習A勝利以上×3回|条件：秋月, 照月, 涼月, 初月, 冬月, 秋雲, 秋霜, 秋津洲 から3隻以上|1日で進捗リセット|期間限定ウィークリー任務
+						case 381:   //|381|週|【期間限定任務】秋月型演習任務|演習A勝利以上×3回|条件：秋月型：秋月, 照月, 涼月, 初月, 冬月, 花月, 秋雲, 秋霜, 秋津洲 から3隻以上|1日で進捗リセット|期間限定ウィークリー任務
 							Progresses.Add(new ProgressPractice(q, 3, "A", true));
 							break;
 						case 382:   //|382|月|【期間限定任務】第三十一戦隊 緊急演習！|演習A勝利以上×3回|条件：「榧」「杉」「樫」「竹」「潮」「響」「初霜」「雪風」「冬月」「涼月」から5隻編成 | 1日で進捗リセット|期間限定任務
@@ -471,6 +474,9 @@ namespace ElectronicObserver.Data.Quest
 							break;
 						case 385:   //|385|週|【期間限定拡張任務】秋祭り拡張演習！|演習S勝利以上×4回|条件：「Algérie」「Vautour」「Mogador」「Béarn」「日枝丸」「平安丸」「大泊」「陸奥」「South Dakota」「Victorious」から3隻以上 | 1日で進捗リセット|期間限定任務
 							Progresses.Add(new ProgressPractice(q, 4, "S", true));
+							break;
+						case 386:   //|386|週|【期間限定任務】秋刀魚祭り準備演習！|演習S勝利以上×3回|条件：Ranger, 曙, 天霧, 村雨, 大潮,  Heywood, 第四号海防艦, 山汐丸, 熊野丸から旗艦と随伴3以上(計4以上) | 1日で進捗リセット|期間限定任務
+							Progresses.Add(new ProgressPractice(q, 3, "S", true));
 							break;
 						//============================ 400～499 ============================
 						case 402:   //|402|「遠征」を3回成功させよう！|遠征成功3
@@ -1218,9 +1224,9 @@ namespace ElectronicObserver.Data.Quest
 							break;
 						case 1047:  //|1047|単|「涼波改二」ラバウルより抜錨せよ！|5-4, 5-5, 5-6 それぞれS勝利×2回|条件：涼波改二/補(旗艦)、「鳥海」「鈴谷」「最上」「能代」「玉波」「藤波」「早波」から2隻
 							Progresses.Add(new ProgressMultiBattle(q, new[] {
-								new ProgressSpecialBattle(q, 1, "S", new[] { 54 }, true),
-								new ProgressSpecialBattle(q, 1, "S", new[] { 55 }, true),
-								new ProgressSpecialBattle(q, 1, "S", new[] { 56 }, true, 3),
+								new ProgressSpecialBattle(q, 2, "S", new[] { 54 }, true),
+								new ProgressSpecialBattle(q, 2, "S", new[] { 55 }, true),
+								new ProgressSpecialBattle(q, 2, "S", new[] { 56 }, true, 3),
 							}));
 							break;
 						case 1048:  //|1048|月|【期間限定任務】戦略兵站物資、緊急輸送！|1-3, 1-4 それぞれA勝利以上×1回|条件：「補給or揚陸or水母or航戦」(旗艦), 「駆逐+海防」4以上
@@ -1423,6 +1429,13 @@ namespace ElectronicObserver.Data.Quest
 							break;
 						case 1167:   //|1167|装備の改修集中強化3(失敗可)
 							Progresses.Add(new ProgressImprovement(q, 3));
+							break;
+						case 1171:  //|1171|単|【限定拡張作戦】対潜装備の整理整頓！2026|九四式爆雷投射機×12、九五式爆雷×8、九三式水中聴音機×6を廃棄
+							Progresses.Add(new ProgressMultiDiscard(q, new[]{
+								new ProgressDiscard(q, 12, true, new[]{ 44 }, -1),
+								new ProgressDiscard(q, 8, true, new[]{ 226 }, -1),
+								new ProgressDiscard(q, 6, true, new[]{ 46 }, -1),
+							}));
 							break;
 					}
 

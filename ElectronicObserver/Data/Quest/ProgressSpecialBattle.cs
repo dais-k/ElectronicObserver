@@ -598,7 +598,7 @@ namespace ElectronicObserver.Data.Quest
 
 					break;
 				case 1002:  //|1002|単|【限定拡張作戦】南瓜祭り2026、北方作戦！|3-2, 3-4, 3-5 それぞれS勝利×1回|条件：Gambier Bay, 鈴谷, Minneapolis, Tuscaloosa, 阿武隈, 曙, 朧, 清霜, 樫, Johnston から旗艦含む3隻以上
-					membernames = new string[] { "ガンビア・ベイ", "すずや", "ミネアポリス", "タスカルーサ", "あぶくま", "おぼろ", "きよしも", "かし", "ジョンストン" };
+					membernames = new string[] { "ガンビア・ベイ", "すずや", "ミネアポリス", "タスカルーサ", "あぶくま", "あけぼの", "おぼろ", "きよしも", "かし", "ジョンストン" };
 					isFlagship = false;
 					membercount = 0;
 					foreach (var item in membernames)

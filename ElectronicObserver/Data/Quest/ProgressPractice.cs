@@ -424,6 +424,37 @@ namespace ElectronicObserver.Data.Quest
 						ret = true;
 					}
 					break;
+				case 369:   //|369|週|【鎮守府秋刀魚祭り】秋刀魚塩焼き演習！|A勝利以上×4回|条件：祥鳳, Béarn, 敷波, 朧, 曙, 漣, 潮, 時雨改二 / 改三, 夕立改二, 磯風, 秋月, 初月, Mogador, Vautour, 平安丸, 大泊から4隻以上 | イヤーリーだが1日で進捗リセット|
+					if (ships.Count(s =>
+					{
+						switch (s?.MasterShip?.NameReading)
+						{
+							case "しょうほう":
+							case "ベアルン":
+							case "しきなみ":
+							case "おぼろ":
+							case "あけぼの":
+							case "さざなみ":
+							case "うしお":
+							case "いそかぜ":
+							case "あきづき":
+							case "はつづき":
+							case "モガドール":
+							case "ヴァトール":
+							case "へいあんまる":
+							case "おおとまり":
+								return true;
+							case "しぐれ":
+							case "ゆうだち":
+								return s?.MasterShip?.RemodelTier >= 2;
+							default:
+								return false;
+						}
+					}) >= 4)
+					{
+						ret = true;
+					}
+					break;
 				case 371:   //|371|４|春です！「春雨」、演習しますっ！|演習A勝利以上×4回|条件：春雨(旗艦)・村雨/夕立/五月雨/白露/時雨から3隻|イヤーリーだが1日で進捗リセット|
 					if (ships.FirstOrDefault()?.MasterShip?.NameReading == "はるさめ" && 
 						ships.Count(s =>
@@ -555,7 +586,7 @@ namespace ElectronicObserver.Data.Quest
 						ret = true;
 					}
 					break;
-				case 381:   //|381|週|【期間限定任務】秋月型演習任務|演習A勝利以上×3回|条件：秋月, 照月, 涼月, 初月, 冬月, 秋雲, 秋霜, 秋津洲 から3隻以上|1日で進捗リセット|期間限定ウィークリー任務
+				case 381:   //|381|週|【期間限定任務】秋月型演習任務|演習A勝利以上×3回|条件：秋月型：秋月, 照月, 涼月, 初月, 冬月, 花月, 秋雲, 秋霜, 秋津洲 から3隻以上|1日で進捗リセット|期間限定ウィークリー任務
 					if (ships.Count(s =>
 					{
 						switch (s?.MasterShip?.NameReading)
@@ -565,6 +596,7 @@ namespace ElectronicObserver.Data.Quest
 							case "すずつき":
 							case "はつづき":
 							case "ふゆつき":
+							case "はなづき":
 							case "あきぐも":
 							case "あきしも":
 							case "あきつしま":
@@ -660,6 +692,24 @@ namespace ElectronicObserver.Data.Quest
 					{
 						ret = true;
 					}
+					break;
+				case 386:   //|386|週|【期間限定任務】秋刀魚祭り準備演習！|演習S勝利以上×3回|条件：Ranger, 曙, 天霧, 村雨, 大潮,  Heywood, 第四号海防艦, 山汐丸, 熊野丸から旗艦と随伴3以上(計4以上) | 1日で進捗リセット|期間限定任務
+					membernames = new string[] { "レンジャー", "あけぼの", "あまぎり", "むらさめ", "おおしお", "ヘイウッド", "だいよんごう", "やましおまる", "くまのまる" };
+					isFlagship = false;
+					membercount = 0;
+					foreach (var item in membernames)
+					{
+						if (isFlagship == false && members[0]?.MasterShip?.NameReading == item)
+						{
+							isFlagship = true;
+						}
+
+						if (members.Count(s => s?.MasterShip?.NameReading == item) != 0)
+						{
+							membercount++;
+						}
+					}
+					ret = (isFlagship == true && membercount >= 4);
 					break;
 
 
