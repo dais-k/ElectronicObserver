@@ -2002,6 +2002,60 @@ namespace ElectronicObserver.Window
 			MessageBox.Show(result, "本装備を使用する改修装備", MessageBoxButtons.OK, MessageBoxIcon.Information);
 		}
 
+		private void MenuMember_ShowImprovementWeek_Click(object sender, EventArgs e)
+		{
+			var ids = GetSelectedShipID().ToArray();
+			if (ids.Length == 0)
+			{
+				System.Media.SystemSounds.Exclamation.Play();
+				return;
+			}
+
+			if (!KCDatabase.Instance.MasterEquipments.TryGetValue(ids[0], out var equipment) ||
+				equipment == null)
+			{
+				System.Media.SystemSounds.Exclamation.Play();
+				return;
+			}
+
+			string[] weekDays =
+			{
+				"日曜日",
+				"月曜日",
+				"火曜日",
+				"水曜日",
+				"木曜日",
+				"金曜日",
+				"土曜日"
+			};
+
+			var days = equipment.ImprovableDays
+				.Where(day => 0 <= day && day < weekDays.Length)
+				.Select(day => weekDays[day])
+				.ToArray();
+
+			string text;
+
+			if (days.Length == weekDays.Length)
+			{
+				text = "全ての曜日で改修可能です。";
+			}
+			else if (days.Length > 0)
+			{
+				text = string.Join("、", days);
+			}
+			else
+			{
+				text = "改修できません。";
+			}
+			
+			MessageBox.Show(
+				text,
+				equipment.Name + " の改修可能曜日",
+				MessageBoxButtons.OK,
+				MessageBoxIcon.Information);
+		}
+		
 		private void FormEquipmentGroup_Resize(object sender, EventArgs e)
 		{
 			if (_splitterDistance != -1 && splitContainer1.Height > 0)
