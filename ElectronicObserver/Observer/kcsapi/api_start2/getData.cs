@@ -274,7 +274,7 @@ namespace ElectronicObserver.Observer.kcsapi.api_start2
 					if (slotitemId == 413 && equipData.Api_ctypes.ContainsKey(38))
 					{
 						ctypes = ctypes.Where(id => id != 38);
-						var specialShips = new[] { 542, 543, 649, 743, 982, 1033 };
+						var specialShips = new[] { 542, 543, 649, 743, 752, 982, 1033 };
 						masterEq.equippableShipsAtExpansion = masterEq.equippableShipsAtExpansion.Concat(specialShips).Distinct().ToArray();
 					}
 
