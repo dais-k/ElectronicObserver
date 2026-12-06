@@ -325,9 +325,10 @@ namespace ElectronicObserver.Window
 				{
 					EquipmentID = equipmentID,
 					MasterName = master.Name,
+					ImprovementCap4 = master.improvementCap4,
 					Entries = entries
 				};
-
+				
 				// UI 表示呼び出しは分離（ここでは _currentTooltipData が準備されたことを保証する）
 				ShowPreparedTooltipAt(rowIndex, colIndex);
 			}
@@ -374,9 +375,10 @@ namespace ElectronicObserver.Window
 		{
 			public int EquipmentID { get; set; }
 			public string MasterName { get; set; }
+			public bool ImprovementCap4 { get; set; }
 			public List<ImprovementEntry> Entries { get; set; } = new();
 		}
-
+		
 		private class ImprovementEntry
 		{
 			// Upgrade は文字列リストに変更
@@ -574,18 +576,41 @@ namespace ElectronicObserver.Window
 					}
 
 					// 行追加
-					string[] labels = new[] { "★0～★5", "★6～★9", "更新" };
-					string[] res = new[] { entry.ExtraRes1 ?? "", entry.ExtraRes2 ?? "", entry.ExtraRes3 ?? "" };
-					string[] items = new[] { entry.ExtraItem1 ?? "", entry.ExtraItem2 ?? "", entry.ExtraItem3 ?? "" };
+					string[] labels;
+					string[] res;
+					string[] items;
 
-					for (int i = 0; i < 3; i++)
+					if (data.ImprovementCap4)
+					{
+						labels = new[] { "★0～★4" };
+						res = new[] { entry.ExtraRes1 ?? "" };
+						items = new[] { entry.ExtraItem1 ?? "" };
+					}
+					else
+					{
+						labels = new[] { "★0～★5", "★6～★9", "更新" };
+						res = new[]
+						{
+							entry.ExtraRes1 ?? "",
+							entry.ExtraRes2 ?? "",
+							entry.ExtraRes3 ?? ""
+						};
+						items = new[]
+						{
+							entry.ExtraItem1 ?? "",
+							entry.ExtraItem2 ?? "",
+							entry.ExtraItem3 ?? ""
+						};
+					}
+
+					for (int i = 0; i < labels.Length; i++)
 					{
 						dgv.Rows.Add(labels[i], res[i], items[i]);
 						dgv.Rows[i].DefaultCellStyle.BackColor = BackColor;
 						dgv.Rows[i].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
 						dgv.Rows[i].DefaultCellStyle.Alignment = DataGridViewContentAlignment.TopLeft;
 					}
-
+					
 					// 行高さを自動調整（折り返しの計算を反映）
 					try
 					{

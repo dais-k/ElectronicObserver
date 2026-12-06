@@ -207,6 +207,11 @@ namespace ElectronicObserver.Data
 		public List<Improvement> Improvements { get; set; } = new();
 
 		/// <summary>
+		/// 改修可能な最大改修値が+4かどうか
+		/// </summary>
+		public bool improvementCap4 { get; set; }
+
+		/// <summary>
 		/// 改修情報
 		/// </summary>
 		public class Improvement

@@ -53,20 +53,27 @@ namespace ElectronicObserver.Utility
 
 					var eq = new EquipmentDataMaster
 					{
-						Improvable = root.GetProperty("improvable").GetBoolean()
+						Improvable = root.GetProperty("improvable").GetBoolean(),
+						improvementCap4 = false
 					};
 
 					foreach (var impElement in root.GetProperty("improvement").EnumerateArray())
 					{
+						var resource = impElement.GetProperty("resource");
+
 						var imp = new EquipmentDataMaster.Improvement
 						{
 							Upgrade = ParseUpgrade(impElement.GetProperty("upgrade")),
 							Req = ParseReq(impElement.GetProperty("req")),
-							Resource = ParseResourceBlock(impElement.GetProperty("resource"))
+							Resource = ParseResourceBlock(resource)
 						};
+
+						if (IsImprovementCap4Resource(resource))
+							eq.improvementCap4 = true;
+
 						eq.Improvements.Add(imp);
 					}
-
+					
 					// MasterEquipments に存在すれば解析結果を反映する
 					try
 					{
@@ -74,6 +81,7 @@ namespace ElectronicObserver.Utility
 						if (master != null)
 						{
 							master.Improvable = eq.Improvable;
+							master.improvementCap4 = eq.improvementCap4;
 							master.Improvements = eq.Improvements;
 						}
 					}
@@ -185,6 +193,34 @@ namespace ElectronicObserver.Utility
 				block.ExtraResources.Add(ParseResource(resourceArray[i]));
 
 			return block;
+		}
+
+		private static bool IsImprovementCap4Resource(JsonElement resourceArray)
+		{
+			if (resourceArray.ValueKind != JsonValueKind.Array || resourceArray.GetArrayLength() <= 2)
+				return false;
+
+			var resource = resourceArray[2];
+
+			if (resource.ValueKind != JsonValueKind.Array || resource.GetArrayLength() < 5)
+				return false;
+
+			for (int i = 0; i < 4; i++)
+			{
+				if (resource[i].GetInt32() != 0)
+					return false;
+			}
+
+			foreach (var item in resource[4].EnumerateArray())
+			{
+				if (item.ValueKind != JsonValueKind.Array || item.GetArrayLength() < 2)
+					return false;
+
+				if (item[1].GetInt32() != 0)
+					return false;
+			}
+
+			return true;
 		}
 
 		private static EquipmentDataMaster.ResourceEntry ParseResource(JsonElement element)
