@@ -28,9 +28,9 @@ namespace ElectronicObserver.Observer.kcsapi.api_get_member
 				db.Equipments.Add(eq);
 
 			}
-
 			db.Battle.LoadFromResponse(APIName, data);
 
+			db.UpdateEquipmentSnapshotForDestroy();
 			base.OnResponseReceived((object)data);
 		}
 

@@ -81,10 +81,11 @@ namespace ElectronicObserver.Observer.kcsapi.api_req_kaisou
 
 				Utility.Logger.Add(2, ship.NameWithLevel + " を除籍しました。");
 				db.Ships.Remove(shipID);
+				db.UpdateEquipmentSnapshotForDestroy();
 
 			}
 
-			if(usePumpkin)
+			if (usePumpkin)
 			{
 				if (db.UseItems != null && db.UseItems.ContainsKey(96) && db.UseItems[96] != null)
 				{

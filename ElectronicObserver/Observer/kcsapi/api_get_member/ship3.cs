@@ -123,7 +123,7 @@ namespace ElectronicObserver.Observer.kcsapi.api_get_member
 			db.Fleet.LoadFromResponse(APIName, data.api_deck_data);
 
 
-
+			db.UpdateEquipmentSnapshotForDestroy();
 			base.OnResponseReceived((object)data);
 		}
 

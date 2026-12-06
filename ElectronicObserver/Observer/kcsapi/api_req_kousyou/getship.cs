@@ -58,7 +58,7 @@ namespace ElectronicObserver.Observer.kcsapi.api_req_kousyou
 				Utility.Logger.Add(2, string.Format("{0}「{1}」の建造が完了しました。", ship.MasterShip.ShipTypeName, ship.MasterShip.NameWithClass));
 			}
 
-
+			db.UpdateEquipmentSnapshotForDestroy();
 			base.OnResponseReceived((object)data);
 		}
 

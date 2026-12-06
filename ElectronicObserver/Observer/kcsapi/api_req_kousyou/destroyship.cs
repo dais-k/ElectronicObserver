@@ -47,7 +47,7 @@ namespace ElectronicObserver.Observer.kcsapi.api_req_kousyou
 			foreach (int id in shipIDs)
 				db.Ships.Remove(id);
 
-
+			db.UpdateEquipmentSnapshotForDestroy();
 			base.OnRequestReceived(data);
 		}
 

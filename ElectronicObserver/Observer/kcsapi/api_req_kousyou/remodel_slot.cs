@@ -57,6 +57,7 @@ namespace ElectronicObserver.Observer.kcsapi.api_req_kousyou
 				}
 			}
 
+			db.UpdateEquipmentSnapshotForDestroy();
 			base.OnResponseReceived((object)data);
 		}
 

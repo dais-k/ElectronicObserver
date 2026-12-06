@@ -31,7 +31,6 @@ namespace ElectronicObserver.Observer.kcsapi.api_get_member
 
 			}
 
-
 			// Arsenal
 			foreach (var ars in data.api_kdock)
 			{
@@ -66,6 +65,7 @@ namespace ElectronicObserver.Observer.kcsapi.api_get_member
 				}
 			}
 
+			db.UpdateEquipmentSnapshotForDestroy();
 			base.OnResponseReceived((object)data);
 		}
 

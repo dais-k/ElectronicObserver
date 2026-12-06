@@ -1,5 +1,7 @@
 ﻿using ElectronicObserver.Data.Battle;
 using ElectronicObserver.Data.Quest;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace ElectronicObserver.Data
 {
@@ -161,11 +163,22 @@ namespace ElectronicObserver.Data
 		/// </summary>
 		public FleetPresetManager FleetPreset { get; private set; }
 
-        /// <summary>
-        /// 装備グループデータ
-        /// </summary>
-        public EquipmentGroupManager EquipmentGroup { get; private set; }
+		/// <summary>
+		/// 装備グループデータ
+		/// </summary>
+		public EquipmentGroupManager EquipmentGroup { get; private set; }
 
+        /// <summary>
+        /// destroyitem2 用の直前の装備データ
+        /// </summary>
+        public Dictionary<int, EquipmentData> EquipmentSnapshotForDestroy { get; private set; }
+
+        public void UpdateEquipmentSnapshotForDestroy()
+        {
+            EquipmentSnapshotForDestroy =
+                Equipments.ToDictionary(pair => pair.Key, pair => pair.Value);
+        }
+        
         private KCDatabase()
 		{
 
@@ -195,7 +208,8 @@ namespace ElectronicObserver.Data
 			BaseAirCorpsMaintenance = new IDDictionary<BaseAirCorpsMaintenance>();
 			RelocatedEquipments = new IDDictionary<RelocationData>();
 			FleetPreset = new FleetPresetManager();
-            EquipmentGroup = new EquipmentGroupManager();
+			EquipmentGroup = new EquipmentGroupManager();
+            EquipmentSnapshotForDestroy = new Dictionary<int, EquipmentData>();
         }
 
 
@@ -206,13 +220,13 @@ namespace ElectronicObserver.Data
 				if (temp != null)
 					ShipGroup = temp;
 			}
-            {
-                var temp = (EquipmentGroupManager)EquipmentGroup.Load();
-                if (temp != null)
-                    EquipmentGroup = temp;
-            }
-            {
-                var temp = QuestProgress.Load();
+			{
+				var temp = (EquipmentGroupManager)EquipmentGroup.Load();
+				if (temp != null)
+					EquipmentGroup = temp;
+			}
+			{
+				var temp = QuestProgress.Load();
 				if (temp != null)
 				{
 					if (QuestProgress != null)
@@ -226,8 +240,8 @@ namespace ElectronicObserver.Data
 		public void Save()
 		{
 			ShipGroup.Save();
-            EquipmentGroup.Save();
-            QuestProgress.Save();
+			EquipmentGroup.Save();
+			QuestProgress.Save();
 		}
 
 	}

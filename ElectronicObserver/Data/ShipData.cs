@@ -2118,6 +2118,7 @@ namespace ElectronicObserver.Data
 
 							db.Equipments.Remove(Slot[i]);
 						}
+						db.UpdateEquipmentSnapshotForDestroy();
 					}
 					break;
 

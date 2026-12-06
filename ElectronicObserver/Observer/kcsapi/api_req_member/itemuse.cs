@@ -11,6 +11,9 @@ namespace ElectronicObserver.Observer.kcsapi.api_req_member
 	{
 		public override void OnResponseReceived(dynamic data)
 		{
+
+			KCDatabase db = KCDatabase.Instance;
+
 			if (data != null && data.api_getitem())
 			{
 				foreach (var elem in data.api_getitem)
@@ -19,11 +22,11 @@ namespace ElectronicObserver.Observer.kcsapi.api_req_member
 					{
 						var eq = new EquipmentData();
 						eq.LoadFromResponse(APIName, elem.api_slotitem);
-						KCDatabase.Instance.Equipments.Add(eq);
+						db.Equipments.Add(eq);
 					}
 				}
 			}
-
+			db.UpdateEquipmentSnapshotForDestroy();
 			base.OnResponseReceived((object)data);
 		}
 
