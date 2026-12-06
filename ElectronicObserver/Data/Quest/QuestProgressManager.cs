@@ -431,7 +431,7 @@ namespace ElectronicObserver.Data.Quest
 							Progresses.Add(new ProgressPractice(q, 3, "S", true));
 							break;
 						case 369:   //|369|週|【鎮守府秋刀魚祭り】秋刀魚塩焼き演習！|A勝利以上×4回|条件：祥鳳, Béarn, 敷波, 朧, 曙, 漣, 潮, 時雨改二 / 改三, 夕立改二, 磯風, 秋月, 初月, Mogador, Vautour, 平安丸, 大泊から4隻以上 | イヤーリーだが1日で進捗リセット|
-							Progresses.Add(new ProgressPractice(q, 3, "S", true));
+							Progresses.Add(new ProgressPractice(q, 4, "A", true));
 							break;
 						case 371:   //|371|４|春です！「春雨」、演習しますっ！|演習A勝利以上×4回|条件：春雨(旗艦)・村雨/夕立/五月雨/白露/時雨から3隻|イヤーリーだが1日で進捗リセット|
 							Progresses.Add(new ProgressPractice(q, 4, "A", true));

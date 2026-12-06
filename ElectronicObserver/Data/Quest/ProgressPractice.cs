@@ -97,7 +97,7 @@ namespace ElectronicObserver.Data.Quest
 					}
 					break;
 				case 329:   //|329|日|【節分任務:枡】節分演習！二〇二六|演習B勝利3|条件：旗艦潜水母艦+潜水艦3or旗艦海防+海防2or旗艦輸送艦+駆逐5|節分イベントの期間限定デイリー任務 2026/1/28
-					switch (ships.FirstOrDefault().MasterShip.ShipType)
+					switch (ships.FirstOrDefault()?.MasterShip.ShipType)
 					{
 						case ShipTypes.SubmarineTender:
 							if (ships.Count(s => s.MasterShip.ShipType == ShipTypes.Submarine || s.MasterShip.ShipType == ShipTypes.SubmarineAircraftCarrier) >= 3)
@@ -123,7 +123,7 @@ namespace ElectronicObserver.Data.Quest
 					}
 					break;
 				case 330:   //|330|Ｑ|空母機動部隊、演習始め！|演習B勝利以上4|条件：航空母艦旗艦他1隻計2隻以上及び駆逐艦2隻を含む|クォータリーだが1日で進捗リセット
-					if ((ships.FirstOrDefault().MasterShip.IsAircraftCarrier) &&
+					if ((ships.FirstOrDefault()?.MasterShip.IsAircraftCarrier == true) &&
 						(ships.Count(s => s.MasterShip.IsAircraftCarrier) >= 2) &&
 						(ships.Count(s => s.MasterShip.ShipType == ShipTypes.Destroyer) >= 2))
 					{
@@ -223,7 +223,7 @@ namespace ElectronicObserver.Data.Quest
 					}
 					break;
 				case 348:   //|348|２|「精鋭軽巡」演習！|演習A勝利以上4|条件：軽巡級(雷巡を除く)旗艦、旗艦含む軽巡3隻以上、随伴に駆逐艦2隻以上|イヤーリーだが1日で進捗リセット|
-					if ((ships.FirstOrDefault().MasterShip.ShipType == ShipTypes.LightCruiser || ships.FirstOrDefault().MasterShip.ShipType == ShipTypes.TrainingCruiser) &&
+					if ((ships.FirstOrDefault()?.MasterShip.ShipType == ShipTypes.LightCruiser || ships.FirstOrDefault()?.MasterShip.ShipType == ShipTypes.TrainingCruiser) &&
 						(ships.Count(s => s.MasterShip.ShipType == ShipTypes.LightCruiser || s.MasterShip.ShipType == ShipTypes.TrainingCruiser) >= 3) &&
 						(ships.Count(s => s.MasterShip.ShipType == ShipTypes.Destroyer) >= 2))
 					{
@@ -268,7 +268,7 @@ namespace ElectronicObserver.Data.Quest
 					break;
 				case 353:   //|353|６|「巡洋艦戦隊」演習！|演習B勝利以上5|条件：重巡or航巡4(旗艦含む)、駆逐2|イヤーリーだが1日で進捗リセット|
 					if (
-						(ships.FirstOrDefault().MasterShip.ShipType == ShipTypes.HeavyCruiser || ships.FirstOrDefault().MasterShip.ShipType == ShipTypes.AviationCruiser) &&
+						(ships.FirstOrDefault()?.MasterShip?.ShipType == ShipTypes.HeavyCruiser || ships.FirstOrDefault()?.MasterShip?.ShipType == ShipTypes.AviationCruiser) &&
 						(ships.Count(s => s.MasterShip.ShipType == ShipTypes.HeavyCruiser || s.MasterShip.ShipType == ShipTypes.AviationCruiser) >= 4) &&
 						(ships.Count(s => s.MasterShip.ShipType == ShipTypes.Destroyer) >= 2)
 					)
@@ -285,8 +285,8 @@ namespace ElectronicObserver.Data.Quest
 					}
 					break;
 				case 355:   //|355|10|精鋭「第十五駆逐隊」第一小隊演習！|演習S勝利以上4|条件：親潮改二、黒潮改二を1番艦、2番艦に配置|イヤーリーだが1日で進捗リセット|
-					if ((ships[0].MasterShip.ShipID == 568 && ships[1].MasterShip.ShipID == 670) ||
-						(ships[0].MasterShip.ShipID == 670 && ships[1].MasterShip.ShipID == 568)
+					if ((ships.FirstOrDefault()?.MasterShip?.ShipID == 568 && ships.ElementAtOrDefault(1)?.MasterShip?.ShipID == 670) ||
+						(ships.FirstOrDefault()?.MasterShip?.ShipID == 670 && ships.ElementAtOrDefault(1)?.MasterShip?.ShipID == 568)
 					)
 					{
 						ret = true;
@@ -693,25 +693,28 @@ namespace ElectronicObserver.Data.Quest
 						ret = true;
 					}
 					break;
-				case 386:   //|386|週|【期間限定任務】秋刀魚祭り準備演習！|演習S勝利以上×3回|条件：Ranger, 曙, 天霧, 村雨, 大潮,  Heywood, 第四号海防艦, 山汐丸, 熊野丸から旗艦と随伴3以上(計4以上) | 1日で進捗リセット|期間限定任務
-					membernames = new string[] { "レンジャー", "あけぼの", "あまぎり", "むらさめ", "おおしお", "ヘイウッド", "だいよんごう", "やましおまる", "くまのまる" };
-					isFlagship = false;
-					membercount = 0;
-					foreach (var item in membernames)
+				case 386:   //|386|週|【期間限定任務】秋刀魚祭り準備演習！|演習S勝利以上×3回|条件：Béarn, 敷波, 天霧, 狭霧, 曙, 村雨, 夕立改二, 大潮, 山汐丸, 熊野丸, しまね丸 旗艦と随伴3以上(計4以上)を含む | 1日で進捗リセット|期間限定任務
+					membernames = new string[] { "ベアルン", "しきなみ", "あまぎり", "さぎり", "あけぼの", "むらさめ", "おおしお", "やましおまる", "くまのまる", "しまねまる" };
+
+					bool isTargetShip(string nameReading, int? shipId)
 					{
-						if (isFlagship == false && members[0]?.MasterShip?.NameReading == item)
-						{
-							isFlagship = true;
-						}
-
-						if (members.Count(s => s?.MasterShip?.NameReading == item) != 0)
-						{
-							membercount++;
-						}
+						return shipId == 144 || membernames.Contains(nameReading);
 					}
-					ret = (isFlagship == true && membercount >= 4);
-					break;
 
+					isFlagship = isTargetShip(
+						members[0]?.MasterShip?.NameReading,
+						members[0]?.MasterShip?.ShipID);
+
+					membercount = members
+						.Where(s => isTargetShip(
+							s?.MasterShip?.NameReading,
+							s?.MasterShip?.ShipID))
+						.Select(s => s?.MasterShip?.ShipID)
+						.Distinct()
+						.Count();
+					
+					ret = isFlagship && membercount >= 4;
+					break;
 
 				default:
 					//ここに来たらバグ

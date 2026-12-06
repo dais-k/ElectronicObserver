@@ -175,6 +175,9 @@ namespace ElectronicObserver.Data.Quest
 						case 368:
 							Progress = 1;
 							break;
+						case 369:
+							Progress = 1;
+							break;
 						case 374:
 							Progress = 1;
 							break;
@@ -245,6 +248,9 @@ namespace ElectronicObserver.Data.Quest
 							Progress = 3;
 							break;
 						case 368:
+							Progress = 2;
+							break;
+						case 369:
 							Progress = 2;
 							break;
 						case 371:
