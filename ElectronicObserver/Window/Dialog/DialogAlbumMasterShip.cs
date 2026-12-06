@@ -966,7 +966,7 @@ namespace ElectronicObserver.Window.Dialog
 						if (KCDatabase.Instance.MasterEquipments.TryGetValue(id, out var eq) && eq != null)
 							return $"[{eq.EquipmentID}] {eq.Name}";
 
-						return $"ID:{id}";
+						return $"[ID:{id}] (不明)";
 					}));
 				}
 
@@ -974,6 +974,96 @@ namespace ElectronicObserver.Window.Dialog
 			}
 
 			return string.Join("\r\n", lines);
+		}
+
+		private void ShowImprovementEquipsDialog(string title, string text, IReadOnlyList<bool> redLines)
+		{
+			using (var dialog = new Form())
+			using (var panel = new FlowLayoutPanel())
+			using (var button = new Button())
+			{
+				dialog.Text = title;
+				dialog.StartPosition = FormStartPosition.CenterParent;
+				dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
+				dialog.MinimizeBox = false;
+				dialog.MaximizeBox = false;
+				dialog.ShowInTaskbar = false;
+				dialog.Icon = this.Icon;
+				dialog.Font = this.Font;
+				dialog.BackColor = SystemColors.Control;
+
+				panel.FlowDirection = FlowDirection.TopDown;
+				panel.WrapContents = false;
+				panel.AutoSize = true;
+				panel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+				panel.Location = new Point(12, 12);
+				panel.Margin = Padding.Empty;
+				panel.Padding = Padding.Empty;
+				panel.BackColor = dialog.BackColor;
+
+				var lines = text.Replace("\r\n", "\n").Split('\n');
+				int maxWidth = 0;
+
+				foreach (string line in lines)
+				{
+					Size size = TextRenderer.MeasureText(
+						line.Length == 0 ? " " : line,
+						dialog.Font,
+						new Size(int.MaxValue, int.MaxValue),
+						TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+
+					if (size.Width > maxWidth)
+						maxWidth = size.Width;
+				}
+
+				int textWidth = Math.Min(Math.Max(260, maxWidth + 4), 1200);
+
+				for (int i = 0; i < lines.Length; i++)
+				{
+					string line = lines[i];
+
+					var label = new Label
+					{
+						AutoSize = false,
+						Width = textWidth,
+						Height = TextRenderer.MeasureText(
+							line.Length == 0 ? " " : line,
+							dialog.Font,
+							new Size(int.MaxValue, int.MaxValue),
+							TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Height + 6,
+						Text = line,
+						Font = dialog.Font,
+						BackColor = dialog.BackColor,
+						ForeColor = redLines != null &&
+							i < redLines.Count &&
+							redLines[i]
+								? Color.Red
+								: SystemColors.ControlText,
+						Margin = Padding.Empty,
+						Padding = new Padding(0, 3, 0, 3),
+						TextAlign = ContentAlignment.MiddleLeft
+					};
+
+					panel.Controls.Add(label);
+				}
+
+				button.Text = "OK";
+				button.DialogResult = DialogResult.OK;
+				button.Size = new Size(75, 23);
+
+				dialog.AcceptButton = button;
+				dialog.CancelButton = button;
+
+				dialog.Controls.Add(panel);
+				dialog.Controls.Add(button);
+
+				button.Location = new Point(panel.Left + panel.Width - button.Width, panel.Bottom + 12);
+				dialog.ClientSize = new Size(panel.Right + 12, button.Bottom + 12);
+
+				dialog.Shown += (s, ev) => button.Focus();
+
+				dialog.ShowDialog(this);
+			}
 		}
 
 		private void ParameterLevel_ValueChanged(object sender, EventArgs e)
@@ -1833,86 +1923,14 @@ namespace ElectronicObserver.Window.Dialog
 			if (string.IsNullOrEmpty(text))
 				text = "改修装備情報はありません。";
 
-			using (var dialog = new Form())
-			using (var panel = new FlowLayoutPanel())
-			using (var button = new Button())
-			{
-				dialog.Text = "改修を担当する特別装備";
-				dialog.StartPosition = FormStartPosition.CenterParent;
-				dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
-				dialog.MinimizeBox = false;
-				dialog.MaximizeBox = false;
-				dialog.ShowInTaskbar = false;
-				dialog.Icon = this.Icon;
-				dialog.Font = this.Font;
-				dialog.BackColor = SystemColors.Control;
+			var redLines = ship.EquipImprovement
+				.Select(equips => equips != null && equips.Count >= 4)
+				.ToList();
 
-				panel.FlowDirection = FlowDirection.TopDown;
-				panel.WrapContents = false;
-				panel.AutoSize = true;
-				panel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-				panel.Location = new Point(12, 12);
-				panel.Margin = Padding.Empty;
-				panel.Padding = Padding.Empty;
-				panel.BackColor = dialog.BackColor;
-
-				var lines = text.Replace("\r\n", "\n").Split('\n');
-				int maxWidth = 0;
-
-				foreach (string line in lines)
-				{
-					Size size = TextRenderer.MeasureText(
-						line.Length == 0 ? " " : line,
-						dialog.Font,
-						new Size(int.MaxValue, int.MaxValue),
-						TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
-
-					if (size.Width > maxWidth)
-						maxWidth = size.Width;
-				}
-
-				int textWidth = Math.Min(Math.Max(260, maxWidth + 4), 1200);
-
-				foreach (string line in lines)
-				{
-					var label = new Label
-					{
-						AutoSize = false,
-						Width = textWidth,
-						Height = TextRenderer.MeasureText(
-							line.Length == 0 ? " " : line,
-							dialog.Font,
-							new Size(int.MaxValue, int.MaxValue),
-							TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Height + 6,
-						Text = line,
-						Font = dialog.Font,
-						BackColor = dialog.BackColor,
-						ForeColor = SystemColors.ControlText,
-						Margin = Padding.Empty,
-						Padding = new Padding(0, 3, 0, 3),
-						TextAlign = ContentAlignment.MiddleLeft
-					};
-
-					panel.Controls.Add(label);
-				}
-
-				button.Text = "OK";
-				button.DialogResult = DialogResult.OK;
-				button.Size = new Size(75, 23);
-
-				dialog.AcceptButton = button;
-				dialog.CancelButton = button;
-
-				dialog.Controls.Add(panel);
-				dialog.Controls.Add(button);
-
-				button.Location = new Point(panel.Left + panel.Width - button.Width, panel.Bottom + 12);
-				dialog.ClientSize = new Size(panel.Right + 12, button.Bottom + 12);
-
-				dialog.Shown += (s, ev) => button.Focus();
-
-				dialog.ShowDialog(this);
-			}
+			ShowImprovementEquipsDialog(
+				"改修を担当する特別装備",
+				text,
+				redLines);
 		}
 
 		private void ShipBanner_MouseClick(object sender, MouseEventArgs e)

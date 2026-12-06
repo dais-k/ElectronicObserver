@@ -708,7 +708,7 @@ namespace ElectronicObserver.Window
 			return string.Join("\r\n", lines);
 		}
 
-		private void ShowImprovementEquipsDialog(string title, string text)
+		private void ShowImprovementEquipsDialog(string title, string text, IReadOnlyList<bool> redLines)
 		{
 			using (var dialog = new Form())
 			using (var panel = new FlowLayoutPanel())
@@ -750,8 +750,10 @@ namespace ElectronicObserver.Window
 
 				int textWidth = Math.Min(Math.Max(260, maxWidth + 4), 1200);
 
-				foreach (string line in lines)
+				for (int i = 0; i < lines.Length; i++)
 				{
+					string line = lines[i];
+
 					var label = new Label
 					{
 						AutoSize = false,
@@ -764,7 +766,11 @@ namespace ElectronicObserver.Window
 						Text = line,
 						Font = dialog.Font,
 						BackColor = dialog.BackColor,
-						ForeColor = SystemColors.ControlText,
+						ForeColor = redLines != null &&
+							i < redLines.Count &&
+							redLines[i]
+								? Color.Red
+								: SystemColors.ControlText,
 						Margin = Padding.Empty,
 						Padding = new Padding(0, 3, 0, 3),
 						TextAlign = ContentAlignment.MiddleLeft
@@ -1624,7 +1630,11 @@ namespace ElectronicObserver.Window
 			if (string.IsNullOrEmpty(text))
 				text = "改修装備情報はありません。";
 
-			ShowImprovementEquipsDialog("改修を担当する特別装備", text);
+			var redLines = masterShip.EquipImprovement
+				.Select(equips => equips != null && equips.Count >= 4)
+				.ToList();
+
+			ShowImprovementEquipsDialog("改修装備", text, redLines);
 		}
 
 		#endregion

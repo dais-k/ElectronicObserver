@@ -128,6 +128,7 @@
 			this.StripMenu_Debug_DeleteOldAPI = new System.Windows.Forms.ToolStripMenuItem();
 			this.StripMenu_Debug_RenameShipResource = new System.Windows.Forms.ToolStripMenuItem();
 			this.StripMenu_Debug_LoadDataFromOld = new System.Windows.Forms.ToolStripMenuItem();
+			this.StripMenu_Debug_ReloadItemsNedb = new System.Windows.Forms.ToolStripMenuItem();
 			this.StripMenu_Help = new System.Windows.Forms.ToolStripMenuItem();
 			this.StripMenu_Help_Help = new System.Windows.Forms.ToolStripMenuItem();
 			this.SeparatorWhitecap = new System.Windows.Forms.ToolStripSeparator();
@@ -144,11 +145,11 @@
 			// StripMenu
 			// 
 			this.StripMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.StripMenu_File,
-            this.StripMenu_View,
-            this.StripMenu_Tool,
-            this.StripMenu_Debug,
-            this.StripMenu_Help});
+			this.StripMenu_File,
+			this.StripMenu_View,
+			this.StripMenu_Tool,
+			this.StripMenu_Debug,
+			this.StripMenu_Help});
 			this.StripMenu.Location = new System.Drawing.Point(0, 0);
 			this.StripMenu.Name = "StripMenu";
 			this.StripMenu.Size = new System.Drawing.Size(640, 26);
@@ -158,13 +159,13 @@
 			// StripMenu_File
 			// 
 			this.StripMenu_File.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.StripMenu_File_Record,
-            this.StripMenu_File_Layout,
-            this.StripMenu_File_Notification,
-            this.toolStripSeparator6,
-            this.StripMenu_File_Configuration,
-            this.toolStripSeparator5,
-            this.StripMenu_File_Close});
+			this.StripMenu_File_Record,
+			this.StripMenu_File_Layout,
+			this.StripMenu_File_Notification,
+			this.toolStripSeparator6,
+			this.StripMenu_File_Configuration,
+			this.toolStripSeparator5,
+			this.StripMenu_File_Close});
 			this.StripMenu_File.Name = "StripMenu_File";
 			this.StripMenu_File.Size = new System.Drawing.Size(85, 22);
 			this.StripMenu_File.Text = "ファイル(&F)";
@@ -172,8 +173,8 @@
 			// StripMenu_File_Record
 			// 
 			this.StripMenu_File_Record.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.StripMenu_File_Record_Save,
-            this.StripMenu_File_Record_Load});
+			this.StripMenu_File_Record_Save,
+			this.StripMenu_File_Record_Load});
 			this.StripMenu_File_Record.Name = "StripMenu_File_Record";
 			this.StripMenu_File_Record.Size = new System.Drawing.Size(153, 22);
 			this.StripMenu_File_Record.Text = "レコード(&R)";
@@ -195,14 +196,14 @@
 			// StripMenu_File_Layout
 			// 
 			this.StripMenu_File_Layout.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.StripMenu_File_Layout_Load,
-            this.StripMenu_File_Layout_Save,
-            this.StripMenu_File_Layout_Open,
-            this.StripMenu_File_Layout_Change,
-            this.toolStripSeparator9,
-            this.StripMenu_File_Layout_LockLayout,
-            this.toolStripSeparator10,
-            this.StripMenu_File_Layout_TopMost});
+			this.StripMenu_File_Layout_Load,
+			this.StripMenu_File_Layout_Save,
+			this.StripMenu_File_Layout_Open,
+			this.StripMenu_File_Layout_Change,
+			this.toolStripSeparator9,
+			this.StripMenu_File_Layout_LockLayout,
+			this.toolStripSeparator10,
+			this.StripMenu_File_Layout_TopMost});
 			this.StripMenu_File_Layout.Name = "StripMenu_File_Layout";
 			this.StripMenu_File_Layout.Size = new System.Drawing.Size(153, 22);
 			this.StripMenu_File_Layout.Text = "レイアウト(&L)";
@@ -264,7 +265,7 @@
 			// StripMenu_File_Notification
 			// 
 			this.StripMenu_File_Notification.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.StripMenu_File_Notification_MuteAll});
+			this.StripMenu_File_Notification_MuteAll});
 			this.StripMenu_File_Notification.Name = "StripMenu_File_Notification";
 			this.StripMenu_File_Notification.Size = new System.Drawing.Size(153, 22);
 			this.StripMenu_File_Notification.Text = "通知(&N)";
@@ -304,29 +305,29 @@
 			// StripMenu_View
 			// 
 			this.StripMenu_View.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.StripMenu_View_EquipmentGroup,
-            this.StripMenu_View_Fleet,
-            this.StripMenu_View_FleetOverview,
-            this.StripMenu_View_ShipGroup,
-            this.StripMenu_View_FleetPreset,
-            this.toolStripSeparator1,
-            this.StripMenu_View_Dock,
-            this.StripMenu_View_Arsenal,
-            this.StripMenu_View_BaseAirCorps,
-            this.toolStripSeparator2,
-            this.StripMenu_View_Headquarters,
-            this.StripMenu_View_Senka,
-            this.StripMenu_View_Quest,
-            this.StripMenu_View_Information,
-            this.toolStripSeparator3,
-            this.StripMenu_View_Compass,
-            this.StripMenu_View_Battle,
-            this.toolStripSeparator4,
-            this.StripMenu_View_Browser,
-            this.StripMenu_View_Log,
-            this.StripMenu_WindowCapture,
-            this.StripMenu_View_Json,
-            this.StripMenu_View_AccessTime});
+			this.StripMenu_View_EquipmentGroup,
+			this.StripMenu_View_Fleet,
+			this.StripMenu_View_FleetOverview,
+			this.StripMenu_View_ShipGroup,
+			this.StripMenu_View_FleetPreset,
+			this.toolStripSeparator1,
+			this.StripMenu_View_Dock,
+			this.StripMenu_View_Arsenal,
+			this.StripMenu_View_BaseAirCorps,
+			this.toolStripSeparator2,
+			this.StripMenu_View_Headquarters,
+			this.StripMenu_View_Senka,
+			this.StripMenu_View_Quest,
+			this.StripMenu_View_Information,
+			this.toolStripSeparator3,
+			this.StripMenu_View_Compass,
+			this.StripMenu_View_Battle,
+			this.toolStripSeparator4,
+			this.StripMenu_View_Browser,
+			this.StripMenu_View_Log,
+			this.StripMenu_WindowCapture,
+			this.StripMenu_View_Json,
+			this.StripMenu_View_AccessTime});
 			this.StripMenu_View.Name = "StripMenu_View";
 			this.StripMenu_View.Size = new System.Drawing.Size(62, 22);
 			this.StripMenu_View.Text = "表示(&V)";
@@ -341,10 +342,10 @@
 			// StripMenu_View_Fleet
 			// 
 			this.StripMenu_View_Fleet.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.StripMenu_View_Fleet_1,
-            this.StripMenu_View_Fleet_2,
-            this.StripMenu_View_Fleet_3,
-            this.StripMenu_View_Fleet_4});
+			this.StripMenu_View_Fleet_1,
+			this.StripMenu_View_Fleet_2,
+			this.StripMenu_View_Fleet_3,
+			this.StripMenu_View_Fleet_4});
 			this.StripMenu_View_Fleet.Name = "StripMenu_View_Fleet";
 			this.StripMenu_View_Fleet.Size = new System.Drawing.Size(218, 22);
 			this.StripMenu_View_Fleet.Text = "艦隊(&F)";
@@ -498,9 +499,9 @@
 			// StripMenu_WindowCapture
 			// 
 			this.StripMenu_WindowCapture.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.StripMenu_WindowCapture_SubWindow,
-            this.StripMenu_WindowCapture_AttachAll,
-            this.StripMenu_WindowCapture_DetachAll});
+			this.StripMenu_WindowCapture_SubWindow,
+			this.StripMenu_WindowCapture_AttachAll,
+			this.StripMenu_WindowCapture_DetachAll});
 			this.StripMenu_WindowCapture.Name = "StripMenu_WindowCapture";
 			this.StripMenu_WindowCapture.Size = new System.Drawing.Size(218, 22);
 			this.StripMenu_WindowCapture.Text = "ウィンドウキャプチャ(&W)";
@@ -543,34 +544,34 @@
 			// StripMenu_Tool
 			// 
 			this.StripMenu_Tool.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.StripMenu_Tool_EquipmentList,
-            this.toolStripSeparator7,
-            this.StripMenu_Tool_DropRecord,
-            this.StripMenu_Tool_DevelopmentRecord,
-            this.StripMenu_Tool_ConstructionRecord,
-            this.StripMenu_Tool_ResourceChart,
-            this.toolStripSeparator15,
-            this.StripMenu_Tool_AlbumMasterShip,
-            this.StripMenu_Tool_AlbumMasterEquipment,
-            this.toolStripSeparator11,
-            this.StripMenu_Tool_AntiAirDefense,
-            this.StripMenu_Tool_FleetImageGenerator,
-            this.StripMenu_Tool_BaseAirCorpsSimulation,
-            this.StripMenu_Tool_ExpChecker,
-            this.StripMenu_Tool_ExpeditionCheck,
-            this.StripMenu_Tool_FleetAnalysis,
-            this.toolStripSeparator12,
-            this.StripMenu_Tool_MCTwitter,
-            this.StripMenu_Tool_C2Twitter,
-            this.toolStripSeparator13,
-            this.StripMenu_Tool_KcWeb,
-            this.StripMenu_Tool_Jervis,
-            this.StripMenu_Tool_SupportKai,
-            this.StripMenu_Tool_CompassSim,
-            this.toolStripSeparator14,
-            this.StripMenu_Tool_CopyFleet,
-            this.StripMenu_Tool_CopyAllShips,
-            this.StripMenu_Tool_CopyAllEquips});
+			this.StripMenu_Tool_EquipmentList,
+			this.toolStripSeparator7,
+			this.StripMenu_Tool_DropRecord,
+			this.StripMenu_Tool_DevelopmentRecord,
+			this.StripMenu_Tool_ConstructionRecord,
+			this.StripMenu_Tool_ResourceChart,
+			this.toolStripSeparator15,
+			this.StripMenu_Tool_AlbumMasterShip,
+			this.StripMenu_Tool_AlbumMasterEquipment,
+			this.toolStripSeparator11,
+			this.StripMenu_Tool_AntiAirDefense,
+			this.StripMenu_Tool_FleetImageGenerator,
+			this.StripMenu_Tool_BaseAirCorpsSimulation,
+			this.StripMenu_Tool_ExpChecker,
+			this.StripMenu_Tool_ExpeditionCheck,
+			this.StripMenu_Tool_FleetAnalysis,
+			this.toolStripSeparator12,
+			this.StripMenu_Tool_MCTwitter,
+			this.StripMenu_Tool_C2Twitter,
+			this.toolStripSeparator13,
+			this.StripMenu_Tool_KcWeb,
+			this.StripMenu_Tool_Jervis,
+			this.StripMenu_Tool_SupportKai,
+			this.StripMenu_Tool_CompassSim,
+			this.toolStripSeparator14,
+			this.StripMenu_Tool_CopyFleet,
+			this.StripMenu_Tool_CopyAllShips,
+			this.StripMenu_Tool_CopyAllEquips});
 			this.StripMenu_Tool.Name = "StripMenu_Tool";
 			this.StripMenu_Tool.Size = new System.Drawing.Size(74, 22);
 			this.StripMenu_Tool.Text = "ツール(&T)";
@@ -708,10 +709,10 @@
 			// StripMenu_Tool_KcWeb
 			// 
 			this.StripMenu_Tool_KcWeb.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.StripMenu_Tool_KcWeb_OpenwithFleet,
-            this.StripMenu_Tool_KcWeb_OpenwithShips,
-            this.StripMenu_Tool_KcWeb_OpenwithEquip,
-            this.StripMenu_Tool_KcWeb_Open});
+			this.StripMenu_Tool_KcWeb_OpenwithFleet,
+			this.StripMenu_Tool_KcWeb_OpenwithShips,
+			this.StripMenu_Tool_KcWeb_OpenwithEquip,
+			this.StripMenu_Tool_KcWeb_Open});
 			this.StripMenu_Tool_KcWeb.Name = "StripMenu_Tool_KcWeb";
 			this.StripMenu_Tool_KcWeb.Size = new System.Drawing.Size(214, 22);
 			this.StripMenu_Tool_KcWeb.Text = "制空権シミュレータ(&N)";
@@ -747,8 +748,8 @@
 			// StripMenu_Tool_Jervis
 			// 
 			this.StripMenu_Tool_Jervis.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.StripMenu_Tool_Jervis_OpenwithFleet,
-            this.StripMenu_Tool_Jervis_Open});
+			this.StripMenu_Tool_Jervis_OpenwithFleet,
+			this.StripMenu_Tool_Jervis_Open});
 			this.StripMenu_Tool_Jervis.Name = "StripMenu_Tool_Jervis";
 			this.StripMenu_Tool_Jervis.Size = new System.Drawing.Size(214, 22);
 			this.StripMenu_Tool_Jervis.Text = "作戦室(&J)";
@@ -770,9 +771,9 @@
 			// StripMenu_Tool_SupportKai
 			// 
 			this.StripMenu_Tool_SupportKai.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.StripMenu_Tool_SupportKai_OpenwithFleet,
-            this.StripMenu_Tool_SupportKai_OpenwithEquip,
-            this.StripMenu_Tool_SupportKai_Open});
+			this.StripMenu_Tool_SupportKai_OpenwithFleet,
+			this.StripMenu_Tool_SupportKai_OpenwithEquip,
+			this.StripMenu_Tool_SupportKai_Open});
 			this.StripMenu_Tool_SupportKai.Name = "StripMenu_Tool_SupportKai";
 			this.StripMenu_Tool_SupportKai.Size = new System.Drawing.Size(214, 22);
 			this.StripMenu_Tool_SupportKai.Text = "らくらく支援艦隊改(&K)";
@@ -801,8 +802,8 @@
 			// StripMenu_Tool_CompassSim
 			// 
 			this.StripMenu_Tool_CompassSim.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.StripMenu_Tool_CompassSim_OpenwithFleet,
-            this.StripMenu_Tool_CompassSim_Open});
+			this.StripMenu_Tool_CompassSim_OpenwithFleet,
+			this.StripMenu_Tool_CompassSim_Open});
 			this.StripMenu_Tool_CompassSim.Name = "StripMenu_Tool_CompassSim";
 			this.StripMenu_Tool_CompassSim.Size = new System.Drawing.Size(214, 22);
 			this.StripMenu_Tool_CompassSim.Text = "羅針盤シミュレータ(&P)";
@@ -851,13 +852,14 @@
 			// StripMenu_Debug
 			// 
 			this.StripMenu_Debug.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.StripMenu_Debug_LoadAPIFromFile,
-            this.StripMenu_Debug_LoadInitialAPI,
-            this.toolStripSeparator8,
-            this.StripMenu_Debug_LoadRecordFromOld,
-            this.StripMenu_Debug_DeleteOldAPI,
-            this.StripMenu_Debug_RenameShipResource,
-            this.StripMenu_Debug_LoadDataFromOld});
+			this.StripMenu_Debug_LoadAPIFromFile,
+			this.StripMenu_Debug_LoadInitialAPI,
+			this.toolStripSeparator8,
+			this.StripMenu_Debug_LoadRecordFromOld,
+			this.StripMenu_Debug_DeleteOldAPI,
+			this.StripMenu_Debug_RenameShipResource,
+			this.StripMenu_Debug_LoadDataFromOld,
+			this.StripMenu_Debug_ReloadItemsNedb});
 			this.StripMenu_Debug.Name = "StripMenu_Debug";
 			this.StripMenu_Debug.Size = new System.Drawing.Size(87, 22);
 			this.StripMenu_Debug.Text = "デバッグ(&D)";
@@ -909,12 +911,20 @@
 			this.StripMenu_Debug_LoadDataFromOld.Text = "旧 api_start2から深海棲艦を復元(&A)...";
 			this.StripMenu_Debug_LoadDataFromOld.Click += new System.EventHandler(this.StripMenu_Debug_LoadDataFromOld_Click);
 			// 
+			// StripMenu_Debug_ReloadItemsNedb
+			// 
+			this.StripMenu_Debug_ReloadItemsNedb.Name = "StripMenu_Debug_ReloadItemsNedb";
+			this.StripMenu_Debug_ReloadItemsNedb.Size = new System.Drawing.Size(294, 22);
+			this.StripMenu_Debug_ReloadItemsNedb.Text = "Items.nedbを再読み込み(&N)";
+			this.StripMenu_Debug_ReloadItemsNedb.Visible = false;
+			this.StripMenu_Debug_ReloadItemsNedb.Click += new System.EventHandler(this.StripMenu_Debug_ReloadItemsNedb_Click);
+			// 
 			// StripMenu_Help
 			// 
 			this.StripMenu_Help.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.StripMenu_Help_Help,
-            this.SeparatorWhitecap,
-            this.StripMenu_Help_Version});
+			this.StripMenu_Help_Help,
+			this.SeparatorWhitecap,
+			this.StripMenu_Help_Version});
 			this.StripMenu_Help.Name = "StripMenu_Help";
 			this.StripMenu_Help.Size = new System.Drawing.Size(75, 22);
 			this.StripMenu_Help.Text = "ヘルプ(&H)";
@@ -943,8 +953,8 @@
 			// 
 			this.StripStatus.ImageScalingSize = new System.Drawing.Size(32, 32);
 			this.StripStatus.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.StripStatus_Information,
-            this.StripStatus_Clock});
+			this.StripStatus_Information,
+			this.StripStatus_Clock});
 			this.StripStatus.Location = new System.Drawing.Point(0, 457);
 			this.StripStatus.Name = "StripStatus";
 			this.StripStatus.ShowItemToolTips = true;
@@ -1120,5 +1130,6 @@
 		private System.Windows.Forms.ToolStripMenuItem StripMenu_Tool_CopyAllShips;
 		private System.Windows.Forms.ToolStripMenuItem StripMenu_Tool_CopyAllEquips;
 		private System.Windows.Forms.ToolStripMenuItem StripMenu_View_EquipmentGroup;
+		private System.Windows.Forms.ToolStripMenuItem StripMenu_Debug_ReloadItemsNedb;
 	}
 }

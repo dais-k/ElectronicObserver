@@ -1730,6 +1730,34 @@ namespace ElectronicObserver.Window
 			Utility.Logger.Add(2, "全ての所有装備をクリップボードにコピーしました。");
 		}
 
+		private void StripMenu_Debug_ReloadItemsNedb_Click(object sender, EventArgs e)
+		{
+			try
+			{
+				var equipments = ImprovementDataStore.Load();
+
+				Utility.Logger.Add(1, "Items.nedb.json を再読み込みしました。"
+					+ equipments.Count + " 件の装備データを更新しました。");
+
+				MessageBox.Show(
+					"Items.nedb.json の再読み込みが完了しました。\r\n"
+					+ equipments.Count + " 件の装備データを更新しました。",
+					"完了",
+					MessageBoxButtons.OK,
+					MessageBoxIcon.Information);
+			}
+			catch (Exception ex)
+			{
+				Utility.Logger.Add(3, "Items.nedb.json の再読み込みに失敗しました。" + ex.Message);
+
+				MessageBox.Show(
+					"Items.nedb.json の再読み込みに失敗しました。\r\n" + ex.Message,
+					"エラー",
+					MessageBoxButtons.OK,
+					MessageBoxIcon.Error);
+			}
+		}
+
 		private Process OpenUrl(string url)
 		{
 			ProcessStartInfo pi = new ProcessStartInfo()

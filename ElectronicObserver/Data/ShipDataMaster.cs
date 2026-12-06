@@ -1003,9 +1003,6 @@ namespace ElectronicObserver.Data
 
 					for (int day = 0; day < 7; day++)
 					{
-						if (result[day].Count >= 3)
-							continue;
-
 						var ships = weekConditions.ElementAtOrDefault(day);
 						if (ships == null || ships.Count == 0)
 							continue;
