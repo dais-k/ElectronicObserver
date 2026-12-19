@@ -916,7 +916,7 @@
 			this.StripMenu_Debug_ReloadItemsNedb.Name = "StripMenu_Debug_ReloadItemsNedb";
 			this.StripMenu_Debug_ReloadItemsNedb.Size = new System.Drawing.Size(294, 22);
 			this.StripMenu_Debug_ReloadItemsNedb.Text = "Items.nedbを再読み込み(&N)";
-			this.StripMenu_Debug_ReloadItemsNedb.Visible = false;
+			this.StripMenu_Debug_ReloadItemsNedb.Visible = true;
 			this.StripMenu_Debug_ReloadItemsNedb.Click += new System.EventHandler(this.StripMenu_Debug_ReloadItemsNedb_Click);
 			// 
 			// StripMenu_Help

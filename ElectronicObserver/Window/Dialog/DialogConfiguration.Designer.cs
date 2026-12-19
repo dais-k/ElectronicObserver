@@ -267,6 +267,8 @@
 			this.APIListBrowser = new System.Windows.Forms.OpenFileDialog();
 			this.Log_PlayTime = new System.Windows.Forms.Label();
 			this.PlayTimeTimer = new System.Windows.Forms.Timer(this.components);
+			this.label49 = new System.Windows.Forms.Label();
+			this.Control_ReadItemsNedbJson = new System.Windows.Forms.ComboBox();
 			this.tabControl1.SuspendLayout();
 			this.tabPage1.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this.Connection_UpstreamProxyPort)).BeginInit();
@@ -905,7 +907,9 @@
 			this.tabPage4.Controls.Add(this.Control_ShowExpeditionAlertDialog);
 			this.tabPage4.Controls.Add(this.Control_ShowSallyAreaAlertDialog);
 			this.tabPage4.Controls.Add(this.Control_ChooseTankTP);
+			this.tabPage4.Controls.Add(this.Control_ReadItemsNedbJson);
 			this.tabPage4.Controls.Add(this.Control_PowerEngagementForm);
+			this.tabPage4.Controls.Add(this.label49);
 			this.tabPage4.Controls.Add(this.label47);
 			this.tabPage4.Controls.Add(this.label29);
 			this.tabPage4.Controls.Add(this.Control_UseSystemVolume);
@@ -1093,7 +1097,7 @@
 			this.Debug_SealingPanel.Controls.Add(this.Debug_APIListPathSearch);
 			this.Debug_SealingPanel.Location = new System.Drawing.Point(0, 56);
 			this.Debug_SealingPanel.Name = "Debug_SealingPanel";
-			this.Debug_SealingPanel.Size = new System.Drawing.Size(696, 187);
+			this.Debug_SealingPanel.Size = new System.Drawing.Size(696, 185);
 			this.Debug_SealingPanel.TabIndex = 1;
 			// 
 			// Debug_APIListPath
@@ -2194,10 +2198,10 @@
 			this.tabPage13.Controls.Add(this.label25);
 			this.tabPage13.Controls.Add(this.FormShipGroup_ShowStatusBar);
 			this.tabPage13.Controls.Add(this.FormShipGroup_AutoUpdate);
-			this.tabPage13.Location = new System.Drawing.Point(4, 24);
+			this.tabPage13.Location = new System.Drawing.Point(4, 22);
 			this.tabPage13.Name = "tabPage13";
 			this.tabPage13.Padding = new System.Windows.Forms.Padding(3);
-			this.tabPage13.Size = new System.Drawing.Size(682, 338);
+			this.tabPage13.Size = new System.Drawing.Size(682, 340);
 			this.tabPage13.TabIndex = 4;
 			this.tabPage13.Text = "グループ";
 			this.tabPage13.UseVisualStyleBackColor = true;
@@ -2874,7 +2878,7 @@
 			// 
 			this.label10.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.label10.AutoSize = true;
-			this.label10.Location = new System.Drawing.Point(3, 289);
+			this.label10.Location = new System.Drawing.Point(3, 287);
 			this.label10.Name = "label10";
 			this.label10.Size = new System.Drawing.Size(238, 15);
 			this.label10.TabIndex = 10;
@@ -3019,7 +3023,7 @@
 			this.BGMPlayer_ControlGrid.RowHeadersVisible = false;
 			this.BGMPlayer_ControlGrid.RowTemplate.Height = 21;
 			this.BGMPlayer_ControlGrid.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-			this.BGMPlayer_ControlGrid.Size = new System.Drawing.Size(684, 207);
+			this.BGMPlayer_ControlGrid.Size = new System.Drawing.Size(684, 205);
 			this.BGMPlayer_ControlGrid.TabIndex = 0;
 			this.BGMPlayer_ControlGrid.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.BGMPlayer_ControlGrid_CellContentClick);
 			this.BGMPlayer_ControlGrid.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.BGMPlayer_ControlGrid_CellFormatting);
@@ -3116,6 +3120,27 @@
 			this.PlayTimeTimer.Enabled = true;
 			this.PlayTimeTimer.Interval = 1000;
 			this.PlayTimeTimer.Tick += new System.EventHandler(this.PlayTimeTimer_Tick);
+			// 
+			// label49
+			// 
+			this.label49.AutoSize = true;
+			this.label49.Location = new System.Drawing.Point(6, 225);
+			this.label49.Name = "label49";
+			this.label49.Size = new System.Drawing.Size(113, 15);
+			this.label49.TabIndex = 4;
+			this.label49.Text = "改修の優先読込先：";
+			// 
+			// Control_ReadItemsNedbJson
+			// 
+			this.Control_ReadItemsNedbJson.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+			this.Control_ReadItemsNedbJson.FormattingEnabled = true;
+			this.Control_ReadItemsNedbJson.Items.AddRange(new object[] {
+			"Github上",
+			"Recordフォルダ"});
+			this.Control_ReadItemsNedbJson.Location = new System.Drawing.Point(124, 222);
+			this.Control_ReadItemsNedbJson.Name = "Control_ReadItemsNedbJson";
+			this.Control_ReadItemsNedbJson.Size = new System.Drawing.Size(121, 23);
+			this.Control_ReadItemsNedbJson.TabIndex = 5;
 			// 
 			// DialogConfiguration
 			// 
@@ -3448,5 +3473,7 @@
 		private System.Windows.Forms.Button Notification_ConditionRepair;
 		private System.Windows.Forms.ComboBox FormShipGroup_EquipNameSortMethod;
 		private System.Windows.Forms.Label label48;
+		private System.Windows.Forms.ComboBox Control_ReadItemsNedbJson;
+		private System.Windows.Forms.Label label49;
 	}
 }

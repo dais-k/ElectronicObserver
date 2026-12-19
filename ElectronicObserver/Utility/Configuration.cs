@@ -413,10 +413,17 @@ namespace ElectronicObserver.Utility
 				/// </summary>
 				public int ChooseTankTP { get; set; }
 
+				/// <summary>
+				/// Items.nedb.json の読み込み先
+				/// 0=Github上、1=Recordフォルダ
+				/// </summary>
+				public int ReadItemsNedbJson { get; set; }
+
 				public ConfigControl()
 				{
 					ConditionBorder = 40;
 					RecordAutoSaving = 1;
+					ReadItemsNedbJson = 0;
 					UseSystemVolume = true;
 					LastVolume = 0.8f;
 					LastIsMute = false;
@@ -426,7 +433,6 @@ namespace ElectronicObserver.Utility
 					ShowExpeditionAlertDialog = true;
 					ShowDialogChooseAirBase = true;
 					ChooseTankTP = 0;
-
 				}
 			}
 

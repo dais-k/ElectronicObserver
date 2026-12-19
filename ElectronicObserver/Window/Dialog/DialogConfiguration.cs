@@ -381,6 +381,7 @@ namespace ElectronicObserver.Window.Dialog
 			//[動作]
 			Control_ConditionBorder.Value = config.Control.ConditionBorder;
 			Control_RecordAutoSaving.SelectedIndex = config.Control.RecordAutoSaving;
+			Control_ReadItemsNedbJson.SelectedIndex = config.Control.ReadItemsNedbJson;
 			Control_UseSystemVolume.Checked = config.Control.UseSystemVolume;
 			Control_PowerEngagementForm.SelectedIndex = config.Control.PowerEngagementForm - 1;
 			Control_ShowSallyAreaAlertDialog.Checked = config.Control.ShowSallyAreaAlertDialog;
@@ -610,6 +611,7 @@ namespace ElectronicObserver.Window.Dialog
 			//[動作]
 			config.Control.ConditionBorder = (int)Control_ConditionBorder.Value;
 			config.Control.RecordAutoSaving = Control_RecordAutoSaving.SelectedIndex;
+			config.Control.ReadItemsNedbJson = Control_ReadItemsNedbJson.SelectedIndex;
 			config.Control.UseSystemVolume = Control_UseSystemVolume.Checked;
 			config.Control.PowerEngagementForm = Control_PowerEngagementForm.SelectedIndex + 1;
 			config.Control.ShowSallyAreaAlertDialog = Control_ShowSallyAreaAlertDialog.Checked;
