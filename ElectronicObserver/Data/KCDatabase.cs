@@ -168,18 +168,18 @@ namespace ElectronicObserver.Data
 		/// </summary>
 		public EquipmentGroupManager EquipmentGroup { get; private set; }
 
-        /// <summary>
-        /// destroyitem2 用の直前の装備データ
-        /// </summary>
-        public Dictionary<int, EquipmentData> EquipmentSnapshotForDestroy { get; private set; }
+		/// <summary>
+		/// destroyitem2 用の直前の装備データ
+		/// </summary>
+		public Dictionary<int, EquipmentData> EquipmentSnapshotForDestroy { get; private set; }
 
-        public void UpdateEquipmentSnapshotForDestroy()
-        {
-            EquipmentSnapshotForDestroy =
-                Equipments.ToDictionary(pair => pair.Key, pair => pair.Value);
-        }
-        
-        private KCDatabase()
+		public void UpdateEquipmentSnapshotForDestroy()
+		{
+			EquipmentSnapshotForDestroy =
+				Equipments.ToDictionary(pair => pair.Key, pair => pair.Value);
+		}
+		
+		private KCDatabase()
 		{
 
 			MasterShips = new IDDictionary<ShipDataMaster>();
@@ -209,8 +209,8 @@ namespace ElectronicObserver.Data
 			RelocatedEquipments = new IDDictionary<RelocationData>();
 			FleetPreset = new FleetPresetManager();
 			EquipmentGroup = new EquipmentGroupManager();
-            EquipmentSnapshotForDestroy = new Dictionary<int, EquipmentData>();
-        }
+			EquipmentSnapshotForDestroy = new Dictionary<int, EquipmentData>();
+		}
 
 
 		public void Load()
