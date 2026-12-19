@@ -1,8 +1,10 @@
 ﻿using ElectronicObserver.Data;
 using ElectronicObserver.Utility;
 using Microsoft.SqlServer.Server;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -353,7 +355,67 @@ namespace ElectronicObserver.Observer.kcsapi.api_start2
 				{
 					ship?.BuildEquipImprovement();
 				}
+
+				if (Utility.Configuration.Config.Debug.EnableDebugMenu)
+				{
+					var overflowShips = new StringBuilder();
+					var weekNames = new[]
+					{
+						"日曜日",
+						"月曜日",
+						"火曜日",
+						"水曜日",
+						"木曜日",
+						"金曜日",
+						"土曜日",
+					};
+
+					foreach (var ship in db.MasterShips.Values)
+					{
+						if (ship?.EquipImprovement == null)
+							continue;
+
+						for (int day = 0; day < 7; day++)
+						{
+							var equipments = ship.EquipImprovement.Count > day
+								? ship.EquipImprovement[day]
+								: null;
+
+							if (equipments == null || equipments.Count < 4)
+								continue;
+
+							string equipmentNames = string.Join(
+								" / ",
+								equipments.Select(id =>
+								{
+									if (db.MasterEquipments.TryGetValue(id, out var equipment) &&
+										equipment != null)
+									{
+										return $"[{equipment.EquipmentID}] {equipment.Name}";
+									}
+
+									return $"[ID:{id}] (不明)";
+								}));
+
+							overflowShips.AppendLine(
+								$"[{ship.ShipID}] {ship.Name} - " +
+								$"{weekNames[day]}: {equipments.Count}件 - " +
+								$"{equipmentNames}");
+						}
+					}
+
+					if (overflowShips.Length > 0)
+					{
+						var exception = new InvalidOperationException(
+							"1曜日あたりの改修担当装備が4件以上の艦娘を検出しました。");
+
+						ErrorReporter.SendErrorReport(
+							exception,
+							overflowShips.ToString());
+					}
+				}
 			}
+
 			catch
 			{
 				Utility.Logger.Add(2, "改修データの読み込みに失敗しました。");

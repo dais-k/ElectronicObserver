@@ -16,26 +16,57 @@ namespace ElectronicObserver.Utility
 
 		public static List<EquipmentDataMaster> Load()
 		{
-			string jsonLines;
+			int selectedSource = Configuration.Config.Control.ReadItemsNedbJson;
 
-			// まずリモートを試す
-			try
+			// 0=Github上、1=Recordフォルダ
+			if (selectedSource != 1)
+				selectedSource = 0;
+
+			var sources = selectedSource == 0
+				? new[] { 0, 1 }
+				: new[] { 1, 0 };
+
+			Exception lastException = null;
+
+			foreach (int source in sources)
+			{
+				try
+				{
+					string jsonLines = ReadJson(source);
+					return Parse(jsonLines);
+				}
+				catch (Exception ex)
+				{
+					lastException = ex;
+				}
+			}
+
+			throw new InvalidOperationException(
+				"Items.nedb.json の読み込みに失敗しました。",
+				lastException);
+		}
+
+		private static string ReadJson(int source)
+		{
+			if (source == 0)
 			{
 				using (var client = new WebClient())
 				{
 					client.Encoding = Encoding.UTF8;
-					jsonLines = client.DownloadString(RemoteUrl);
+					return client.DownloadString(RemoteUrl);
 				}
 			}
-			catch
-			{
-				// 失敗したらローカルを参照
-				if (!File.Exists(LocalPath))
-					throw new FileNotFoundException("Items.nedb.json が見つかりません。");
 
-				jsonLines = File.ReadAllText(LocalPath, Encoding.UTF8);
-			}
+			if (!File.Exists(LocalPath))
+				throw new FileNotFoundException(
+					"Recordフォルダの Items.nedb.json が見つかりません。",
+					LocalPath);
 
+			return File.ReadAllText(LocalPath, Encoding.UTF8);
+		}
+
+		private static List<EquipmentDataMaster> Parse(string jsonLines)
+		{
 			var equipments = new List<EquipmentDataMaster>();
 
 			using (var reader = new StringReader(jsonLines))
@@ -43,54 +74,57 @@ namespace ElectronicObserver.Utility
 				string line;
 				while ((line = reader.ReadLine()) != null)
 				{
-					if (string.IsNullOrWhiteSpace(line)) continue;
+					if (string.IsNullOrWhiteSpace(line))
+						continue;
 
-					var doc = JsonDocument.Parse(line);
-					var root = doc.RootElement;
-
-					// JSON の id を取得（MasterEquipments と照合するため）
-					int id = root.GetProperty("id").GetInt32();
-
-					var eq = new EquipmentDataMaster
+					using (var doc = JsonDocument.Parse(line))
 					{
-						Improvable = root.GetProperty("improvable").GetBoolean(),
-						improvementCap4 = false
-					};
+						var root = doc.RootElement;
 
-					foreach (var impElement in root.GetProperty("improvement").EnumerateArray())
-					{
-						var resource = impElement.GetProperty("resource");
+						// JSON の id を取得（MasterEquipments と照合するため）
+						int id = root.GetProperty("id").GetInt32();
 
-						var imp = new EquipmentDataMaster.Improvement
+						var eq = new EquipmentDataMaster
 						{
-							Upgrade = ParseUpgrade(impElement.GetProperty("upgrade")),
-							Req = ParseReq(impElement.GetProperty("req")),
-							Resource = ParseResourceBlock(resource)
+							Improvable = root.GetProperty("improvable").GetBoolean(),
+							improvementCap4 = false
 						};
 
-						if (IsImprovementCap4Resource(resource))
-							eq.improvementCap4 = true;
-
-						eq.Improvements.Add(imp);
-					}
-					
-					// MasterEquipments に存在すれば解析結果を反映する
-					try
-					{
-						var master = KCDatabase.Instance.MasterEquipments[id];
-						if (master != null)
+						foreach (var impElement in root.GetProperty("improvement").EnumerateArray())
 						{
-							master.Improvable = eq.Improvable;
-							master.improvementCap4 = eq.improvementCap4;
-							master.Improvements = eq.Improvements;
-						}
-					}
-					catch
-					{
-						// マスターが未ロードの場合などは無視して続行（既存の挙動を壊さない）
-					}
+							var resource = impElement.GetProperty("resource");
 
-					equipments.Add(eq);
+							var imp = new EquipmentDataMaster.Improvement
+							{
+								Upgrade = ParseUpgrade(impElement.GetProperty("upgrade")),
+								Req = ParseReq(impElement.GetProperty("req")),
+								Resource = ParseResourceBlock(resource)
+							};
+
+							if (IsImprovementCap4Resource(resource))
+								eq.improvementCap4 = true;
+
+							eq.Improvements.Add(imp);
+						}
+
+						// MasterEquipments に存在すれば解析結果を反映する
+						try
+						{
+							var master = KCDatabase.Instance.MasterEquipments[id];
+							if (master != null)
+							{
+								master.Improvable = eq.Improvable;
+								master.improvementCap4 = eq.improvementCap4;
+								master.Improvements = eq.Improvements;
+							}
+						}
+						catch
+						{
+							// マスターが未ロードの場合などは無視して続行
+						}
+
+						equipments.Add(eq);
+					}
 				}
 			}
 
