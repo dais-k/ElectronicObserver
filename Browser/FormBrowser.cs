@@ -33,6 +33,31 @@ namespace Browser
 		protected string KanColleUrl => "https://play.games.dmm.com/game/kancolle";
 		private string StyleClassId { get; } = Guid.NewGuid().ToString().Substring(0, 8);
 
+		private static readonly HashSet<string> KanColleServerHosts =
+			new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+			{
+				"w01y.kancolle-server.com", // 横須賀鎮守府
+				"w02k.kancolle-server.com", // 呉鎮守府
+				"w03s.kancolle-server.com", // 佐世保鎮守府
+				"w04m.kancolle-server.com", // 舞鶴鎮守府
+				"w05o.kancolle-server.com", // 大湊警備府
+				"w06t.kancolle-server.com", // トラック泊地
+				"w07l.kancolle-server.com", // リンガ泊地
+				"w08r.kancolle-server.com", // ラバウル基地
+				"w09s.kancolle-server.com", // ショートランド泊地
+				"w10b.kancolle-server.com", // ブイン基地
+				"w11t.kancolle-server.com", // タウイタウイ泊地
+				"w12p.kancolle-server.com", // パラオ泊地
+				"w13b.kancolle-server.com", // ブルネイ泊地
+				"w14h.kancolle-server.com", // 単冠湾泊地
+				"w15p.kancolle-server.com", // 幌筵泊地
+				"w16s.kancolle-server.com", // 宿毛湾泊地
+				"w17k.kancolle-server.com", // 鹿屋基地
+				"w18i.kancolle-server.com", // 岩川基地
+				"w19s.kancolle-server.com", // 佐伯湾泊地
+				"w20h.kancolle-server.com", // 柱島泊地
+			};
+
 		protected string PageScript => $@"
 			(function applyPageCss() {{
 
@@ -116,8 +141,14 @@ namespace Browser
 				// 即時適用 + 自己修復
 				if (!apply()) {{
 					const timer = setInterval(() => {{
-						if (apply()) clearInterval(timer);
+						if (apply()) {{
+							clearInterval(timer);
+						}}
 					}}, 100);
+
+					setTimeout(() => {{
+						clearInterval(timer);
+					}}, 10000);
 				}}
 
 			}})();
@@ -168,34 +199,161 @@ namespace Browser
 				// 即時適用 + 自己修復
 				if (!apply()) {{
 					const timer = setInterval(() => {{
-						if (apply()) clearInterval(timer);
+						if (apply()) {{
+							clearInterval(timer);
+						}}
 					}}, 100);
+
+					setTimeout(() => {{
+						clearInterval(timer);
+					}}, 10000);
 				}}
 
 			}})();
 			";
 
-		protected string RestoreScript => $@"
-			(function restoreCss() {{
+		protected string PurchaseConfirmationMonitorScript => $@"
+			(function monitorPurchaseConfirmation() {{
+				const STYLE_ID = '{StyleClassId}';
+				const STATE_KEY = '__eoCssState_' + STYLE_ID;
 
-				function waitForHead() {{
-					if (!document || !document.head) {{
-						setTimeout(waitForHead, 50);
+				const state = window[STATE_KEY] || (window[STATE_KEY] = {{
+					observer: null,
+					timer: null,
+					cssText: null,
+					suspended: false
+				}});
+
+				function getStyleNode() {{
+					return document.getElementById(STYLE_ID);
+				}}
+
+				function isPurchaseConfirmationVisible() {{
+					const headings = document.querySelectorAll(
+						'[role=""dialog""] h1, h1');
+
+					for (let i = 0; i < headings.length; i++) {{
+						const element = headings[i];
+						const text = (element.textContent || '')
+							.replace(/\s+/g, '')
+							.trim();
+
+						if (text !== '購入確認')
+							continue;
+
+						const style = window.getComputedStyle(element);
+
+						if (style.display !== 'none' &&
+							style.visibility !== 'hidden' &&
+							style.opacity !== '0' &&
+							element.getClientRects().length > 0)
+						{{
+							return true;
+						}}
+					}}
+
+					return false;
+				}}
+
+				function suspendStyle() {{
+					const style = getStyleNode();
+
+					if (!style)
+						return;
+
+					state.cssText = style.textContent;
+					style.remove();
+					state.suspended = true;
+				}}
+
+				function restoreStyle() {{
+					if (!state.suspended ||
+						!state.cssText ||
+						!document.head)
+					{{
 						return;
 					}}
 
+					if (!getStyleNode()) {{
+						const style = document.createElement('style');
+						style.id = STYLE_ID;
+						style.textContent = state.cssText;
+						document.head.appendChild(style);
+					}}
+
+					state.suspended = false;
+				}}
+
+				function update() {{
 					try {{
-						var node = document.getElementById('{StyleClassId}');
-						if (node) {{
-							node.remove();
+						if (isPurchaseConfirmationVisible()) {{
+							suspendStyle();
 						}}
-					}} catch (e) {{
-						console.error('RestoreScript: スタイル削除に失敗:', e);
+						else {{
+							restoreStyle();
+						}}
+					}}
+					catch (e) {{
+						console.error(
+							'PurchaseConfirmationMonitorScript: 監視に失敗しました:',
+							e);
 					}}
 				}}
 
-				waitForHead();
+				if (state.observer) {{
+					state.observer.disconnect();
+				}}
 
+				if (state.timer) {{
+					clearInterval(state.timer);
+				}}
+
+				state.observer = new MutationObserver(update);
+
+				if (document.documentElement) {{
+					state.observer.observe(document.documentElement, {{
+						childList: true,
+						subtree: true,
+						attributes: true,
+						attributeFilter: ['class', 'id', 'style']
+					}});
+				}}
+
+				state.timer = setInterval(update, 250);
+				update();
+			}})();
+			";
+
+		protected string RestoreScript => $@"
+			(function restoreCss() {{
+				const STYLE_ID = '{StyleClassId}';
+				const STATE_KEY = '__eoCssState_' + STYLE_ID;
+				const state = window[STATE_KEY];
+
+				try {{
+					if (state) {{
+						if (state.observer) {{
+							state.observer.disconnect();
+						}}
+
+						if (state.timer) {{
+							clearInterval(state.timer);
+						}}
+
+						delete window[STATE_KEY];
+					}}
+
+					const node = document.getElementById(STYLE_ID);
+
+					if (node) {{
+						node.remove();
+					}}
+				}}
+				catch (e) {{
+					console.error(
+						'RestoreScript: スタイル削除に失敗しました:',
+						e);
+				}}
 			}})();
 			";
 
@@ -595,18 +753,22 @@ namespace Browser
 			if (e.IsLoading)
 				return;
 
+			if (IsDisposed || !IsHandleCreated)
+				return;
+
 			BeginInvoke((Action)(() =>
 			{
 				try
 				{
-					// DOM が完成した後に確実に適用
 					ApplyStyleSheet();
 					ApplyZoom();
 					DestroyDMMreloadDialog();
 				}
 				catch (Exception ex)
 				{
-					SendErrorReport(ex.ToString(), "LoadingStateChanged: 再適用に失敗しました。");
+					SendErrorReport(
+						ex.ToString(),
+						"LoadingStateChanged: 再適用に失敗しました。");
 				}
 			}));
 		}
@@ -662,8 +824,6 @@ namespace Browser
 			return null;
 		}
 
-
-
 		private bool IsMainFrame(IFrame frame)
 		{
 			if (frame == null || string.IsNullOrEmpty(frame.Url)) return false;
@@ -684,18 +844,32 @@ namespace Browser
 			}
 		}
 
-
 		private bool IsGameFrame(IFrame frame)
 		{
-			if (frame == null || string.IsNullOrEmpty(frame.Url)) return false;
+			if (frame == null || frame.IsMain || string.IsNullOrEmpty(frame.Url))
+				return false;
 
 			try
 			{
 				var uri = new Uri(frame.Url);
 
-				// KanColle のゲームフレームは必ず /gadgets/ifr で始まる
-				return uri.Host.Contains("osapi.dmm.com") &&
-					   uri.AbsolutePath.StartsWith("/gadgets/ifr");
+				bool isGameServer =
+					uri.Host.Equals("osapi.dmm.com", StringComparison.OrdinalIgnoreCase) ||
+					uri.Host.Equals("osapi.games.dmm.com", StringComparison.OrdinalIgnoreCase) ||
+					KanColleServerHosts.Contains(uri.Host);
+
+				if (!isGameServer)
+					return false;
+
+				return uri.AbsolutePath.StartsWith(
+					"/gadgets/ifr",
+					StringComparison.OrdinalIgnoreCase) ||
+					uri.AbsolutePath.StartsWith(
+						"/kcs2/",
+						StringComparison.OrdinalIgnoreCase) ||
+					uri.AbsolutePath.StartsWith(
+						"/kcscontents/",
+						StringComparison.OrdinalIgnoreCase);
 			}
 			catch
 			{
@@ -719,12 +893,15 @@ namespace Browser
 			}
 		}
 
-
-
 		/// <summary>
 		/// スタイルシートを適用します。
 		/// </summary>
 		public void ApplyStyleSheet()
+		{
+			_ = ApplyStyleSheetAsync();
+		}
+
+		private async Task ApplyStyleSheetAsync()
 		{
 			if (!IsBrowserInitialized)
 				return;
@@ -734,48 +911,105 @@ namespace Browser
 
 			try
 			{
-				var mainframe = GetMainFrame();
-				var gameframe = GetGameFrame();
+				var mainFrame = GetMainFrame();
+				var gameFrame = GetGameFrame();
 
-				// --- Restore ---
 				if (RestoreStyleSheet)
 				{
-					mainframe?.EvaluateScriptAsync(RestoreScript);
-					gameframe?.EvaluateScriptAsync(RestoreScript);
+					var restoreTasks = new List<Task>();
+
+					if (mainFrame != null)
+						restoreTasks.Add(
+							mainFrame.EvaluateScriptAsync(RestoreScript));
+
+					if (gameFrame != null)
+						restoreTasks.Add(
+							gameFrame.EvaluateScriptAsync(RestoreScript));
+
+					if (restoreTasks.Count > 0)
+						await Task.WhenAll(restoreTasks);
 
 					StyleSheetApplied = false;
 					RestoreStyleSheet = false;
 					return;
 				}
 
-				// --- Apply ---
-				// MainFrame は先行適用（v140 対策）
-				if (mainframe != null)
+				if (mainFrame != null)
 				{
-					mainframe.EvaluateScriptAsync(PageScript);
+					var pageResult =
+						await mainFrame.EvaluateScriptAsync(PageScript);
+
+					if (!pageResult.Success)
+					{
+						throw new InvalidOperationException(
+							"親ページへのCSS注入に失敗しました: " +
+							pageResult.Message);
+					}
+
+					var monitorResult =
+						await mainFrame.EvaluateScriptAsync(
+							PurchaseConfirmationMonitorScript);
+
+					if (!monitorResult.Success)
+					{
+						throw new InvalidOperationException(
+							"親ページの購入確認監視に失敗しました: " +
+							monitorResult.Message);
+					}
 				}
 
-				// GameFrame が取れた時点で「完成」
-				if (gameframe != null)
+				if (gameFrame == null)
+					return;
+
+				var frameResult =
+					await gameFrame.EvaluateScriptAsync(FrameScript);
+
+				if (!frameResult.Success)
 				{
-					gameframe.EvaluateScriptAsync(FrameScript)
-						.ContinueWith(_ =>
-						{
-							BeginInvoke((Action)(() =>
-							{
-								StyleSheetApplied = true;
-								ApplyZoom();
-							}));
-						});
+					throw new InvalidOperationException(
+						"ゲームフレームへのCSS注入に失敗しました: " +
+						frameResult.Message);
 				}
+
+				var gameMonitorResult =
+					await gameFrame.EvaluateScriptAsync(
+						PurchaseConfirmationMonitorScript);
+
+				if (!gameMonitorResult.Success)
+				{
+					throw new InvalidOperationException(
+						"ゲームフレームの購入確認監視に失敗しました: " +
+						gameMonitorResult.Message);
+				}
+
+				if (IsDisposed || !IsHandleCreated)
+					return;
+
+				BeginInvoke((Action)(() =>
+				{
+					if (IsDisposed ||
+						!IsHandleCreated ||
+						!IsBrowserInitialized ||
+						!Configuration.AppliesStyleSheet)
+					{
+						return;
+					}
+
+					StyleSheetApplied = true;
+					ApplyZoom();
+				}));
+			}
+			catch (OperationCanceledException)
+			{
+				// ページ再読み込みやフレーム再生成時の正常なキャンセル。
 			}
 			catch (Exception ex)
 			{
-				SendErrorReport(ex.ToString(), "ApplyStyleSheet: スタイルシート適用に失敗しました。");
+				SendErrorReport(
+					ex.ToString(),
+					"ApplyStyleSheet: スタイルシート適用に失敗しました。");
 			}
 		}
-
-
 
 		/// <summary>
 		/// DMMによるページ更新ダイアログを非表示にします。
@@ -803,41 +1037,32 @@ namespace Browser
 
 		}
 
-
 		// ---------------------------------------------------------
 		// FrameLoadStart（早期注入）
 		// ---------------------------------------------------------
-		private void Browser_OnFrameLoadStart(object sender, FrameLoadStartEventArgs e)
+		private void Browser_OnFrameLoadStart(
+			object sender,
+			FrameLoadStartEventArgs e)
 		{
 			if (Configuration == null)
 				return;
 
 			try
 			{
-				// メインフレーム → PageScript（DOM 安全版）
-				if (IsMainFrame(e.Frame))
+				if (Configuration.IsDMMreloadDialogDestroyable &&
+					e.Frame.IsMain)
 				{
-					e.Frame.ExecuteJavaScriptAsync(PageScript);
-				}
-
-				// ゲームフレーム → FrameScript（DOM 安全版）
-				if (IsGameFrame(e.Frame))
-				{
-					e.Frame.ExecuteJavaScriptAsync(FrameScript);
-				}
-
-				// confirm() 無効化（DOM 安全版）
-				if (Configuration.IsDMMreloadDialogDestroyable && e.Frame.IsMain)
-				{
-					e.Frame.ExecuteJavaScriptAsync(OverrideReloadDialogScript);
+					e.Frame.EvaluateScriptAsync(
+						OverrideReloadDialogScript);
 				}
 			}
 			catch (Exception ex)
 			{
-				SendErrorReport(ex.ToString(), "FrameLoadStart: スクリプト注入に失敗しました。");
+				SendErrorReport(
+					ex.ToString(),
+					"FrameLoadStart: スクリプト注入に失敗しました。");
 			}
 		}
-
 
 		// タイミングによっては(特に起動時)、ブラウザの初期化が完了する前に Navigate() が呼ばれることがある
 		// その場合ロードに失敗してブラウザが白画面でスタートしてしまう（手動でログインページを開けば続行は可能だが）
@@ -929,25 +1154,17 @@ namespace Browser
 
 		private void Browser_FrameLoadEnd(object sender, FrameLoadEndEventArgs e)
 		{
-			if (!Configuration.AppliesStyleSheet)
+			if (Configuration == null ||
+				!Configuration.AppliesStyleSheet)
+			{
+				return;
+			}
+
+			if (!IsMainFrame(e.Frame) && !IsGameFrame(e.Frame))
 				return;
 
-			try
-			{
-				if (IsMainFrame(e.Frame))
-				{
-					e.Frame.ExecuteJavaScriptAsync(PageScript);
-				}
-
-				if (IsGameFrame(e.Frame))
-				{
-					e.Frame.ExecuteJavaScriptAsync(FrameScript);
-					StyleSheetApplied = true;
-				}
-			}
-			catch { }
+			ApplyStyleSheet();
 		}
-
 
 		/// <summary>
 		/// ズームを適用します。
@@ -1690,9 +1907,6 @@ namespace Browser
 		private const uint WS_CHILD = 0x40000000;
 		private const uint WS_VISIBLE = 0x10000000;
 		private const int WM_ERASEBKGND = 0x14;
-
-
-
 
 
 		#endregion
